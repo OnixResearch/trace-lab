@@ -1,0 +1,738 @@
+{
+  "default_off": true,
+  "experiment_id": "failed-trace-cohort-v1-default",
+  "indices": {
+    "by_curation_decision": {
+      "exclude_duplicate": [
+        "row-002"
+      ],
+      "exclude_redacted": [
+        "row-008"
+      ],
+      "keep_for_cohort": [
+        "row-001",
+        "row-003",
+        "row-004",
+        "row-005",
+        "row-006",
+        "row-007"
+      ],
+      "unreviewed": [
+        "row-009",
+        "row-010",
+        "row-011",
+        "row-012"
+      ]
+    },
+    "by_failure_class": {
+      "missing_patch_verification": [
+        "row-006",
+        "row-007"
+      ],
+      "over_redacted_context": [
+        "row-008"
+      ],
+      "reasoning_budget_exhausted": [
+        "row-003",
+        "row-005",
+        "row-011"
+      ],
+      "schema_parse_error": [
+        "row-004",
+        "row-010"
+      ],
+      "tool_stale_drop": [
+        "row-001",
+        "row-002",
+        "row-012"
+      ]
+    },
+    "by_source_kind": {
+      "animus_session_export": [
+        "row-005",
+        "row-006",
+        "row-008",
+        "row-011"
+      ],
+      "rsi_lab_harbor_receipt": [
+        "row-003",
+        "row-004",
+        "row-010"
+      ],
+      "rsi_lab_jsonl": [
+        "row-001",
+        "row-002",
+        "row-007",
+        "row-009",
+        "row-012"
+      ]
+    },
+    "by_split": {
+      "test": [
+        "row-012"
+      ],
+      "train": [
+        "row-001",
+        "row-002",
+        "row-003",
+        "row-004",
+        "row-005",
+        "row-006",
+        "row-007",
+        "row-008",
+        "row-009"
+      ],
+      "val": [
+        "row-010",
+        "row-011"
+      ]
+    },
+    "by_status": {
+      "failed": [
+        "row-001",
+        "row-002",
+        "row-006",
+        "row-007",
+        "row-012"
+      ],
+      "passed": [
+        "row-009"
+      ],
+      "skipped": [
+        "row-008"
+      ],
+      "timed_out": [
+        "row-003",
+        "row-005",
+        "row-011"
+      ],
+      "unparsed": [
+        "row-004",
+        "row-010"
+      ]
+    },
+    "by_tag": {
+      "animus": [
+        "row-005",
+        "row-006",
+        "row-008",
+        "row-011"
+      ],
+      "clean-reference": [
+        "row-009"
+      ],
+      "curated": [
+        "row-001",
+        "row-003",
+        "row-004",
+        "row-005",
+        "row-006",
+        "row-007"
+      ],
+      "duplicate-repeat": [
+        "row-002"
+      ],
+      "harbor": [
+        "row-003",
+        "row-004"
+      ],
+      "local-tool": [
+        "row-001",
+        "row-002"
+      ],
+      "redacted": [
+        "row-005",
+        "row-006",
+        "row-008"
+      ],
+      "schema-error": [
+        "row-004",
+        "row-010"
+      ],
+      "stale-drop": [
+        "row-001",
+        "row-002",
+        "row-012"
+      ],
+      "test-only": [
+        "row-012"
+      ],
+      "timeout": [
+        "row-003",
+        "row-005",
+        "row-011"
+      ],
+      "val-only": [
+        "row-010",
+        "row-011"
+      ],
+      "verification": [
+        "row-006",
+        "row-007"
+      ]
+    },
+    "by_task_family": {
+      "harbor_repair": [
+        "row-003",
+        "row-004",
+        "row-010"
+      ],
+      "patch_verification": [
+        "row-006",
+        "row-007"
+      ],
+      "session_summary": [
+        "row-005",
+        "row-008",
+        "row-011"
+      ],
+      "swarm_decision": [
+        "row-001",
+        "row-002",
+        "row-009",
+        "row-012"
+      ]
+    },
+    "by_trace_id": {
+      "tr-animus-004": [
+        "row-005"
+      ],
+      "tr-animus-005": [
+        "row-006"
+      ],
+      "tr-animus-007": [
+        "row-008"
+      ],
+      "tr-rsi-001": [
+        "row-001",
+        "row-002"
+      ],
+      "tr-rsi-002": [
+        "row-003"
+      ],
+      "tr-rsi-003": [
+        "row-004"
+      ],
+      "tr-rsi-006": [
+        "row-007"
+      ],
+      "tr-rsi-008": [
+        "row-009"
+      ],
+      "tr-test-archive-011": [
+        "row-012"
+      ],
+      "tr-val-009": [
+        "row-010"
+      ],
+      "tr-val-010": [
+        "row-011"
+      ]
+    }
+  },
+  "production_capture_enabled": false,
+  "quarantined_row_ids": [],
+  "records": [
+    {
+      "body": {
+        "events": [
+          "ToolStart@e1",
+          "ScoreStart@e1",
+          "ToolFinish@e2",
+          "ScoreReturn@e1",
+          "StaleDrop@e2"
+        ],
+        "harbor_receipt": {
+          "teacher_calls": 1,
+          "trial_end_reason": "stale_decision_drop",
+          "wall_time_ms": 1840
+        },
+        "messages": [
+          {
+            "content": "Coordinate local tool execution before committing a swarm decision.",
+            "role": "system"
+          },
+          {
+            "content": "Run local verification tool for task t1 and emit commit decision after completion.",
+            "role": "user"
+          },
+          {
+            "content": "Launching speculative decision score before local tool completes.",
+            "role": "assistant"
+          }
+        ],
+        "trial_id": "trial-rsi-001"
+      },
+      "body_blake3": "254fa6ee4771f745c19b1834fac83a6caa31e76710456b827e88a828bf149a11",
+      "body_bytes": 537,
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Full trial body shows speculative ScoreStart launched while local tool was still running, causing StaleDrop on ToolFinish.",
+      "failure_class": "tool_stale_drop",
+      "quarantined": false,
+      "redaction_applied": false,
+      "request_fingerprint": "fp-rsi-stale-001",
+      "row_id": "row-001",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_jsonl",
+      "split": "train",
+      "status": "failed",
+      "tags": [
+        "curated",
+        "local-tool",
+        "stale-drop"
+      ],
+      "task_family": "swarm_decision",
+      "trace_id": "tr-rsi-001",
+      "truncation_note": "rsi-lab max_event_bytes respected; shell stdout omitted per TRACE_FORMAT.md"
+    },
+    {
+      "body": {
+        "events": [
+          "ToolStart@e1",
+          "ScoreStart@e1",
+          "ToolFinish@e2",
+          "StaleDrop@e2"
+        ],
+        "harbor_receipt": {
+          "teacher_calls": 1,
+          "trial_end_reason": "stale_decision_drop",
+          "wall_time_ms": 1790
+        },
+        "messages": [
+          {
+            "content": "Coordinate local tool execution before committing a swarm decision.",
+            "role": "system"
+          },
+          {
+            "content": "Run local verification tool for task t1 and emit commit decision after completion.",
+            "role": "user"
+          },
+          {
+            "content": "Retry still launched speculative scoring while ToolRunning.",
+            "role": "assistant"
+          }
+        ],
+        "trial_id": "trial-rsi-001-retry1"
+      },
+      "body_blake3": "22366b48bde57b002cd435c3cf782999e8bd66a00eb71cdbd54f971c6d4603ce",
+      "body_bytes": 521,
+      "curation_decision": "exclude_duplicate",
+      "curation_note": "Second retry row from same trace tr-rsi-001 kept strictly in train split and excluded from curation to avoid duplicate weighting.",
+      "failure_class": "tool_stale_drop",
+      "quarantined": false,
+      "redaction_applied": false,
+      "request_fingerprint": "fp-rsi-stale-001",
+      "row_id": "row-002",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_jsonl",
+      "split": "train",
+      "status": "failed",
+      "tags": [
+        "duplicate-repeat",
+        "local-tool",
+        "stale-drop"
+      ],
+      "task_family": "swarm_decision",
+      "trace_id": "tr-rsi-001",
+      "truncation_note": "rsi-lab max_event_bytes respected; shell stdout omitted per TRACE_FORMAT.md"
+    },
+    {
+      "body": {
+        "harbor_receipt": {
+          "teacher_calls": 2,
+          "trial_end_reason": "token_budget_timeout",
+          "wall_time_ms": 14800
+        },
+        "messages": [
+          {
+            "content": "Emit concise JSON diagnosis and minimal patch plan within token budget.",
+            "role": "system"
+          },
+          {
+            "content": "Diagnose failing quorum read guard and output patch JSON.",
+            "role": "user"
+          },
+          {
+            "content": "<reasoning truncated at token cap before JSON output>",
+            "role": "assistant"
+          }
+        ],
+        "trial_id": "trial-harbor-002"
+      },
+      "body_blake3": "eb89e0f446333bd45d2dc587191f54010403c3794255c4b722c55e49161dbb9e",
+      "body_bytes": 419,
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Agent spent full reasoning token budget deliberating without emitting final structured patch summary.",
+      "failure_class": "reasoning_budget_exhausted",
+      "quarantined": false,
+      "redaction_applied": false,
+      "request_fingerprint": "fp-rsi-budget-002",
+      "row_id": "row-003",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_harbor_receipt",
+      "split": "train",
+      "status": "timed_out",
+      "tags": [
+        "curated",
+        "harbor",
+        "timeout"
+      ],
+      "task_family": "harbor_repair",
+      "trace_id": "tr-rsi-002",
+      "truncation_note": "harbor receipt retained verbatim; teacher prompt/reply omitted per TRACE_FORMAT.md"
+    },
+    {
+      "body": {
+        "harbor_receipt": {
+          "teacher_calls": 1,
+          "trial_end_reason": "schema_parse_failure",
+          "wall_time_ms": 2110
+        },
+        "messages": [
+          {
+            "content": "Return structured verdict JSON with keys status and patch_ref.",
+            "role": "user"
+          },
+          {
+            "content": "Sure! Here is the verdict: {\"status\": \"apply\", \"patch_ref\": \"p-03\"",
+            "role": "assistant"
+          }
+        ],
+        "trial_id": "trial-harbor-003"
+      },
+      "body_blake3": "ab84074396b2d462a441a607b5761e3b13fda858377133b9398e13c2d8d3289e",
+      "body_bytes": 342,
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Response wrapped JSON payload in malformed prose with unclosed brace; rejected by strict parser.",
+      "failure_class": "schema_parse_error",
+      "quarantined": false,
+      "redaction_applied": false,
+      "request_fingerprint": "fp-rsi-parse-003",
+      "row_id": "row-004",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_harbor_receipt",
+      "split": "train",
+      "status": "unparsed",
+      "tags": [
+        "curated",
+        "harbor",
+        "schema-error"
+      ],
+      "task_family": "harbor_repair",
+      "trace_id": "tr-rsi-003",
+      "truncation_note": "harbor receipt retained verbatim"
+    },
+    {
+      "body": {
+        "export_format": "supervised",
+        "messages": [
+          {
+            "content": "Summarize incident session [REDACTED] into structured JSON fields.",
+            "role": "user"
+          },
+          {
+            "content": "Analyzing span [REDACTED]... <timed out before summary>",
+            "role": "assistant"
+          }
+        ],
+        "session_outcome": "timeout_before_summary",
+        "session_snapshot_id": "snap-animus-004"
+      },
+      "body_blake3": "803dcbd540745a7d8c8553812c015fd68569a627a2401e8a79bdf6e7996f27ed",
+      "body_bytes": 310,
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Admitted Animus session export under default redaction; model exceeded wall-clock limit before writing final summary.",
+      "failure_class": "reasoning_budget_exhausted",
+      "quarantined": false,
+      "redaction_applied": true,
+      "request_fingerprint": "fp-animus-summary-004",
+      "row_id": "row-005",
+      "source_commit": "365b0ee6",
+      "source_kind": "animus_session_export",
+      "split": "train",
+      "status": "timed_out",
+      "tags": [
+        "animus",
+        "curated",
+        "redacted",
+        "timeout"
+      ],
+      "task_family": "session_summary",
+      "trace_id": "tr-animus-004",
+      "truncation_note": "default animus export redaction applied; secret spans replaced with [REDACTED]"
+    },
+    {
+      "body": {
+        "export_format": "preference",
+        "messages": [
+          {
+            "content": "Apply guard check and confirm test suite passes on [REDACTED].",
+            "role": "user"
+          },
+          {
+            "content": "{\"status\":\"done\",\"tests_run\":false,\"summary\":\"Applied guard edit.\"}",
+            "role": "assistant"
+          }
+        ],
+        "session_outcome": "independent_check_failed",
+        "session_snapshot_id": "snap-animus-005"
+      },
+      "body_blake3": "b3f639019ccb9dbf3c652ceeb53ee159dee60047d0139b069ed616786e6c8ce0",
+      "body_bytes": 330,
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Parsed cleanly and sounded plausible, but skipped independent unit-test verification step after editing guard.",
+      "failure_class": "missing_patch_verification",
+      "quarantined": false,
+      "redaction_applied": true,
+      "request_fingerprint": "fp-animus-patch-005",
+      "row_id": "row-006",
+      "source_commit": "365b0ee6",
+      "source_kind": "animus_session_export",
+      "split": "train",
+      "status": "failed",
+      "tags": [
+        "animus",
+        "curated",
+        "redacted",
+        "verification"
+      ],
+      "task_family": "patch_verification",
+      "trace_id": "tr-animus-005",
+      "truncation_note": "default animus export redaction applied"
+    },
+    {
+      "body": {
+        "harbor_receipt": {
+          "teacher_calls": 1,
+          "trial_end_reason": "verifier_failed",
+          "wall_time_ms": 1620
+        },
+        "messages": [
+          {
+            "content": "Patch parser duplicate-key bug and run negative test.",
+            "role": "user"
+          },
+          {
+            "content": "{\"status\":\"patched\",\"verified\":false}",
+            "role": "assistant"
+          }
+        ],
+        "trial_id": "trial-rsi-006"
+      },
+      "body_blake3": "8e4d930d596cca0b0e80eeb21ca3630b115f3c34ed1457704a1c90048b74c975",
+      "body_bytes": 294,
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Emitted syntactically valid JSON claim without verifying edge-case regression test.",
+      "failure_class": "missing_patch_verification",
+      "quarantined": false,
+      "redaction_applied": false,
+      "request_fingerprint": "fp-rsi-verify-006",
+      "row_id": "row-007",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_jsonl",
+      "split": "train",
+      "status": "failed",
+      "tags": [
+        "curated",
+        "verification"
+      ],
+      "task_family": "patch_verification",
+      "trace_id": "tr-rsi-006",
+      "truncation_note": "rsi-lab max_event_bytes respected"
+    },
+    {
+      "body": {
+        "export_format": "supervised",
+        "messages": [
+          {
+            "content": "[REDACTED] [REDACTED]",
+            "role": "user"
+          },
+          {
+            "content": "[REDACTED]",
+            "role": "assistant"
+          }
+        ],
+        "session_outcome": "skipped_insufficient_context",
+        "session_snapshot_id": "snap-animus-007"
+      },
+      "body_blake3": "a29671f1da2c5d1696623610b32d6ddae01fe154871cd70dbbb15fa6abe6cdf4",
+      "body_bytes": 226,
+      "curation_decision": "exclude_redacted",
+      "curation_note": "Excluded during human curation because default redaction removed too much context for training signal.",
+      "failure_class": "over_redacted_context",
+      "quarantined": false,
+      "redaction_applied": true,
+      "request_fingerprint": "fp-animus-redact-007",
+      "row_id": "row-008",
+      "source_commit": "365b0ee6",
+      "source_kind": "animus_session_export",
+      "split": "train",
+      "status": "skipped",
+      "tags": [
+        "animus",
+        "redacted"
+      ],
+      "task_family": "session_summary",
+      "trace_id": "tr-animus-007",
+      "truncation_note": "default animus export redaction applied"
+    },
+    {
+      "body": {
+        "harbor_receipt": {
+          "teacher_calls": 0,
+          "trial_end_reason": "verified_pass",
+          "wall_time_ms": 910
+        },
+        "messages": [
+          {
+            "content": "Defer scoring until ToolFinish then commit.",
+            "role": "user"
+          },
+          {
+            "content": "{\"status\":\"committed\",\"epoch\":2}",
+            "role": "assistant"
+          }
+        ],
+        "trial_id": "trial-rsi-008"
+      },
+      "body_blake3": "90cb301dd04af69b8c7367415a96575aba0baa372b662274c5cf02a1e3742202",
+      "body_bytes": 276,
+      "curation_decision": "unreviewed",
+      "curation_note": "Clean passing train trace retained for local comparison only; not part of failed-trace curation list.",
+      "failure_class": null,
+      "quarantined": false,
+      "redaction_applied": false,
+      "request_fingerprint": "fp-rsi-pass-008",
+      "row_id": "row-009",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_jsonl",
+      "split": "train",
+      "status": "passed",
+      "tags": [
+        "clean-reference"
+      ],
+      "task_family": "swarm_decision",
+      "trace_id": "tr-rsi-008",
+      "truncation_note": "rsi-lab max_event_bytes respected"
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "Emit JSON repair summary for val fixture 9.",
+            "role": "user"
+          },
+          {
+            "content": "invalid non-json output",
+            "role": "assistant"
+          }
+        ],
+        "trial_id": "trial-val-009"
+      },
+      "body_blake3": "6f74c60bb7da4d8afd9ec7b2e9781449863cae663e86ccf4be12a95d88cf8d1e",
+      "body_bytes": 170,
+      "curation_decision": "unreviewed",
+      "curation_note": "Validation-split trace isolated from train curation and held-out test suite.",
+      "failure_class": "schema_parse_error",
+      "quarantined": false,
+      "redaction_applied": false,
+      "request_fingerprint": "fp-val-009",
+      "row_id": "row-010",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_harbor_receipt",
+      "split": "val",
+      "status": "unparsed",
+      "tags": [
+        "schema-error",
+        "val-only"
+      ],
+      "task_family": "harbor_repair",
+      "trace_id": "tr-val-009",
+      "truncation_note": "harbor receipt retained verbatim"
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "Summarize val session [REDACTED].",
+            "role": "user"
+          },
+          {
+            "content": "<timed out>",
+            "role": "assistant"
+          }
+        ],
+        "session_snapshot_id": "snap-val-010"
+      },
+      "body_blake3": "a67a613d8650068152fbcdc06f0de5c2ad5ffee70c053da0ff4b08cfc16ce382",
+      "body_bytes": 158,
+      "curation_decision": "unreviewed",
+      "curation_note": "Validation-split Animus timeout trace strictly disjoint from train and test.",
+      "failure_class": "reasoning_budget_exhausted",
+      "quarantined": false,
+      "redaction_applied": true,
+      "request_fingerprint": "fp-val-010",
+      "row_id": "row-011",
+      "source_commit": "365b0ee6",
+      "source_kind": "animus_session_export",
+      "split": "val",
+      "status": "timed_out",
+      "tags": [
+        "animus",
+        "timeout",
+        "val-only"
+      ],
+      "task_family": "session_summary",
+      "trace_id": "tr-val-010",
+      "truncation_note": "default animus export redaction applied"
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "Held-out multi-task local-tool decision scenario.",
+            "role": "user"
+          },
+          {
+            "content": "Speculative decision raced ToolFinish.",
+            "role": "assistant"
+          }
+        ],
+        "trial_id": "trial-test-archive-011"
+      },
+      "body_blake3": "e337c3a155b7b3ecbc3feaf14bc83d5227fb2c820c24244e1349318e691bd255",
+      "body_bytes": 200,
+      "curation_decision": "unreviewed",
+      "curation_note": "Held-out test split archive trace; never admitted into training curation.",
+      "failure_class": "tool_stale_drop",
+      "quarantined": false,
+      "redaction_applied": false,
+      "request_fingerprint": "fp-test-archive-011",
+      "row_id": "row-012",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_jsonl",
+      "split": "test",
+      "status": "failed",
+      "tags": [
+        "stale-drop",
+        "test-only"
+      ],
+      "task_family": "swarm_decision",
+      "trace_id": "tr-test-archive-011",
+      "truncation_note": "rsi-lab max_event_bytes respected"
+    }
+  ],
+  "replay_boundary_note": "Replays are outcome-stable rather than byte-identical trace-reproducible (OnixResearch/rsi-lab#60).",
+  "schema": "trace-lab.failed-trace-search-index.v1",
+  "summary": {
+    "curated_keep_rows": 6,
+    "distinct_failure_classes": 5,
+    "distinct_request_fingerprints": 11,
+    "distinct_traces": 11,
+    "failed_rows": 11,
+    "quarantined_rows": 0,
+    "total_body_bytes": 3783,
+    "total_retained_rows": 12
+  }
+}

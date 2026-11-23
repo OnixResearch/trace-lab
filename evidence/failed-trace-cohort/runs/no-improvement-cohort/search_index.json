@@ -1,0 +1,228 @@
+{
+  "default_off": true,
+  "experiment_id": "failed-trace-cohort-v1-no-improvement",
+  "indices": {
+    "by_curation_decision": {
+      "keep_for_cohort": [
+        "row-001",
+        "row-002",
+        "row-003"
+      ]
+    },
+    "by_failure_class": {
+      "reasoning_budget_exhausted": [
+        "row-002"
+      ],
+      "schema_parse_error": [
+        "row-003"
+      ],
+      "tool_stale_drop": [
+        "row-001"
+      ]
+    },
+    "by_source_kind": {
+      "animus_session_export": [
+        "row-003"
+      ],
+      "rsi_lab_harbor_receipt": [
+        "row-002"
+      ],
+      "rsi_lab_jsonl": [
+        "row-001"
+      ]
+    },
+    "by_split": {
+      "train": [
+        "row-001",
+        "row-002",
+        "row-003"
+      ]
+    },
+    "by_status": {
+      "failed": [
+        "row-001"
+      ],
+      "timed_out": [
+        "row-002"
+      ],
+      "unparsed": [
+        "row-003"
+      ]
+    },
+    "by_tag": {
+      "animus": [
+        "row-003"
+      ],
+      "curated": [
+        "row-001",
+        "row-002",
+        "row-003"
+      ],
+      "harbor": [
+        "row-002"
+      ],
+      "local-tool": [
+        "row-001"
+      ],
+      "redacted": [
+        "row-003"
+      ],
+      "schema-error": [
+        "row-003"
+      ],
+      "stale-drop": [
+        "row-001"
+      ],
+      "timeout": [
+        "row-002"
+      ]
+    },
+    "by_task_family": {
+      "harbor_repair": [
+        "row-002"
+      ],
+      "session_summary": [
+        "row-003"
+      ],
+      "swarm_decision": [
+        "row-001"
+      ]
+    },
+    "by_trace_id": {
+      "tr-animus-003": [
+        "row-003"
+      ],
+      "tr-rsi-001": [
+        "row-001"
+      ],
+      "tr-rsi-002": [
+        "row-002"
+      ]
+    }
+  },
+  "production_capture_enabled": false,
+  "quarantined_row_ids": [],
+  "records": [
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "Run local verification tool for task t1.",
+            "role": "user"
+          },
+          {
+            "content": "Speculative scoring raced ToolFinish.",
+            "role": "assistant"
+          }
+        ],
+        "trial_id": "trial-rsi-001"
+      },
+      "body_blake3": "c622a24145688f46b67f0be2d583b7fb1ea53775efad0d7d3a01ca593479443a",
+      "body_bytes": 181,
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Full trial body retained for no-improvement control benchmark.",
+      "failure_class": "tool_stale_drop",
+      "quarantined": false,
+      "redaction_applied": false,
+      "request_fingerprint": "fp-rsi-stale-001",
+      "row_id": "row-001",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_jsonl",
+      "split": "train",
+      "status": "failed",
+      "tags": [
+        "curated",
+        "local-tool",
+        "stale-drop"
+      ],
+      "task_family": "swarm_decision",
+      "trace_id": "tr-rsi-001",
+      "truncation_note": "rsi-lab max_event_bytes respected; shell stdout omitted per TRACE_FORMAT.md"
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "Diagnose failing quorum read guard.",
+            "role": "user"
+          },
+          {
+            "content": "<timed out>",
+            "role": "assistant"
+          }
+        ],
+        "trial_id": "trial-harbor-002"
+      },
+      "body_blake3": "8c305d8be5a384450214391f06b0b75879b55e0f6b81ee070e40dc70fcf57a7c",
+      "body_bytes": 153,
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Harbor receipt timeout before final JSON output.",
+      "failure_class": "reasoning_budget_exhausted",
+      "quarantined": false,
+      "redaction_applied": false,
+      "request_fingerprint": "fp-rsi-budget-002",
+      "row_id": "row-002",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_harbor_receipt",
+      "split": "train",
+      "status": "timed_out",
+      "tags": [
+        "curated",
+        "harbor",
+        "timeout"
+      ],
+      "task_family": "harbor_repair",
+      "trace_id": "tr-rsi-002",
+      "truncation_note": "harbor receipt retained verbatim"
+    },
+    {
+      "body": {
+        "messages": [
+          {
+            "content": "Summarize incident [REDACTED].",
+            "role": "user"
+          },
+          {
+            "content": "{\"status\":\"open\"",
+            "role": "assistant"
+          }
+        ],
+        "session_snapshot_id": "snap-animus-003"
+      },
+      "body_blake3": "3957a02bef1874cd460e4fd5e829b017f16ecc711bb634ae8e5f595c7ee2e59a",
+      "body_bytes": 167,
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Admitted Animus session export with malformed JSON tail.",
+      "failure_class": "schema_parse_error",
+      "quarantined": false,
+      "redaction_applied": true,
+      "request_fingerprint": "fp-animus-summary-003",
+      "row_id": "row-003",
+      "source_commit": "365b0ee6",
+      "source_kind": "animus_session_export",
+      "split": "train",
+      "status": "unparsed",
+      "tags": [
+        "animus",
+        "curated",
+        "redacted",
+        "schema-error"
+      ],
+      "task_family": "session_summary",
+      "trace_id": "tr-animus-003",
+      "truncation_note": "default animus export redaction applied"
+    }
+  ],
+  "replay_boundary_note": "Replays are outcome-stable rather than byte-identical trace-reproducible (OnixResearch/rsi-lab#60).",
+  "schema": "trace-lab.failed-trace-search-index.v1",
+  "summary": {
+    "curated_keep_rows": 3,
+    "distinct_failure_classes": 3,
+    "distinct_request_fingerprints": 3,
+    "distinct_traces": 3,
+    "failed_rows": 3,
+    "quarantined_rows": 0,
+    "total_body_bytes": 501,
+    "total_retained_rows": 3
+  }
+}

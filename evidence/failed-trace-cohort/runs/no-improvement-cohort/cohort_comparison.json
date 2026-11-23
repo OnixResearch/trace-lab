@@ -1,0 +1,237 @@
+{
+  "arms": {
+    "base_model_baseline": null,
+    "failed_trace_curated": {
+      "arm_id": "failed-trace-curated",
+      "budget": {
+        "eval_suite_blake3": "7a8d5697e528bd30d72e29bb6f189293f74a8660244190be779dd831efa970f6",
+        "eval_suite_id": "frozen-heldout-suite-v1",
+        "max_train_examples": 64,
+        "max_train_steps": 40,
+        "max_train_tokens": 128000,
+        "max_wall_time_ms": 600000
+      },
+      "curated_row_count": 3,
+      "denominator": {
+        "completed_parsed_cases": 10,
+        "errored_cases": 0,
+        "skipped_cases": 1,
+        "timed_out_cases": 0,
+        "total_cases": 12,
+        "unparsed_cases": 1
+      },
+      "failure_class_counts": {
+        "harbor_env_reset_skip": 1,
+        "missing_patch_verification": 2,
+        "schema_parse_error": 1,
+        "tool_stale_drop": 1
+      },
+      "format_validity_rate": {
+        "basis_points": 8333,
+        "denominator": 12,
+        "numerator": 10,
+        "rate": 0.833333
+      },
+      "generation_time_ms": {
+        "completed_parsed_count": 10,
+        "completed_parsed_mean_ms": 1174.0,
+        "completed_parsed_median_ms": 1165.0,
+        "max_ms": 1410,
+        "mean_ms": 1105.417,
+        "median_ms": 1165.0,
+        "min_ms": 115,
+        "p95_ms": 1410,
+        "sample_count": 12
+      },
+      "independent_check_pass_given_valid_format": {
+        "basis_points": 7000,
+        "denominator": 10,
+        "numerator": 7,
+        "rate": 0.7
+      },
+      "independent_check_pass_rate": {
+        "basis_points": 5833,
+        "denominator": 12,
+        "numerator": 7,
+        "rate": 0.583333
+      },
+      "model_judge_accept_rate": {
+        "basis_points": 7500,
+        "denominator": 12,
+        "numerator": 9,
+        "rate": 0.75
+      },
+      "model_judge_evaluated_cases": 12,
+      "model_judge_false_positives": 2,
+      "novel_failure_cases": 3,
+      "parsed_but_wrong_cases": 3,
+      "repeated_failure_rate": {
+        "basis_points": 1667,
+        "denominator": 12,
+        "numerator": 2,
+        "rate": 0.166667
+      },
+      "spent": {
+        "train_examples": 48,
+        "train_steps": 32,
+        "train_tokens": 96000,
+        "wall_time_ms": 408000
+      },
+      "uses_failed_traces": true
+    },
+    "no_trace_control": {
+      "arm_id": "no-trace-control",
+      "budget": {
+        "eval_suite_blake3": "7a8d5697e528bd30d72e29bb6f189293f74a8660244190be779dd831efa970f6",
+        "eval_suite_id": "frozen-heldout-suite-v1",
+        "max_train_examples": 64,
+        "max_train_steps": 40,
+        "max_train_tokens": 128000,
+        "max_wall_time_ms": 600000
+      },
+      "curated_row_count": 0,
+      "denominator": {
+        "completed_parsed_cases": 9,
+        "errored_cases": 0,
+        "skipped_cases": 1,
+        "timed_out_cases": 1,
+        "total_cases": 12,
+        "unparsed_cases": 1
+      },
+      "failure_class_counts": {
+        "harbor_env_reset_skip": 1,
+        "missing_patch_verification": 1,
+        "reasoning_budget_exhausted": 1,
+        "schema_parse_error": 1,
+        "tool_stale_drop": 1
+      },
+      "format_validity_rate": {
+        "basis_points": 7500,
+        "denominator": 12,
+        "numerator": 9,
+        "rate": 0.75
+      },
+      "generation_time_ms": {
+        "completed_parsed_count": 9,
+        "completed_parsed_mean_ms": 1413.333,
+        "completed_parsed_median_ms": 1390.0,
+        "max_ms": 15000,
+        "mean_ms": 2473.75,
+        "median_ms": 1395.0,
+        "min_ms": 115,
+        "p95_ms": 15000,
+        "sample_count": 12
+      },
+      "independent_check_pass_given_valid_format": {
+        "basis_points": 7778,
+        "denominator": 9,
+        "numerator": 7,
+        "rate": 0.777778
+      },
+      "independent_check_pass_rate": {
+        "basis_points": 5833,
+        "denominator": 12,
+        "numerator": 7,
+        "rate": 0.583333
+      },
+      "model_judge_accept_rate": {
+        "basis_points": 6667,
+        "denominator": 12,
+        "numerator": 8,
+        "rate": 0.666667
+      },
+      "model_judge_evaluated_cases": 12,
+      "model_judge_false_positives": 1,
+      "novel_failure_cases": 2,
+      "parsed_but_wrong_cases": 2,
+      "repeated_failure_rate": {
+        "basis_points": 2500,
+        "denominator": 12,
+        "numerator": 3,
+        "rate": 0.25
+      },
+      "spent": {
+        "train_examples": 48,
+        "train_steps": 32,
+        "train_tokens": 96000,
+        "wall_time_ms": 405000
+      },
+      "uses_failed_traces": false
+    }
+  },
+  "computed_eval_suite_blake3": "7a8d5697e528bd30d72e29bb6f189293f74a8660244190be779dd831efa970f6",
+  "curated_vs_control": {
+    "format_validity_delta_bps": 833,
+    "format_validity_delta_cases": 1,
+    "generation_time_mean_delta_ms": -1368.333,
+    "generation_time_median_delta_ms": -230.0,
+    "generation_time_p95_delta_ms": -13590,
+    "independent_check_pass_delta_bps": 0,
+    "independent_check_pass_delta_cases": 0,
+    "outcome_classification": "no_improvement",
+    "per_failure_class_delta": {
+      "harbor_env_reset_skip": 0,
+      "missing_patch_verification": 1,
+      "reasoning_budget_exhausted": -1,
+      "schema_parse_error": 0,
+      "tool_stale_drop": 0
+    },
+    "repeated_failure_delta_bps": -833,
+    "repeated_failure_delta_cases": -1
+  },
+  "declared_budget": {
+    "eval_suite_blake3": "7a8d5697e528bd30d72e29bb6f189293f74a8660244190be779dd831efa970f6",
+    "eval_suite_id": "frozen-heldout-suite-v1",
+    "max_train_examples": 64,
+    "max_train_steps": 40,
+    "max_train_tokens": 128000,
+    "max_wall_time_ms": 600000
+  },
+  "default_off": true,
+  "experiment_id": "failed-trace-cohort-v1-no-improvement",
+  "pinned_commits": {
+    "animus": "365b0ee6",
+    "rsi_lab": "7a4090bc",
+    "trace_lab": "4bafcd3e"
+  },
+  "previously_seen_failure_classes": [
+    "reasoning_budget_exhausted",
+    "schema_parse_error",
+    "tool_stale_drop"
+  ],
+  "primary_issue": null,
+  "production_capture_enabled": false,
+  "protocol_checks": {
+    "budget_matched": true,
+    "eval_suite_matched": true,
+    "split_isolated": true,
+    "violation_count": 0,
+    "violations": []
+  },
+  "replay_boundary_note": "Replays are outcome-stable rather than byte-identical trace-reproducible (OnixResearch/rsi-lab#60).",
+  "schema": "trace-lab.failed-trace-cohort-comparison.v1",
+  "split_isolation": {
+    "distinct_fingerprints_by_split": {
+      "test": 12,
+      "train": 3,
+      "val": 0
+    },
+    "distinct_traces_by_split": {
+      "test": 12,
+      "train": 3,
+      "val": 0
+    },
+    "eval_case_count": 12,
+    "isolated": true,
+    "leakage_count": 0,
+    "leakage_records": [],
+    "quarantined_row_ids": [],
+    "rows_by_split": {
+      "test": 0,
+      "train": 3,
+      "val": 0
+    }
+  },
+  "third_party_claims_policy": "Third-party product claims (Prime Intellect, Datadog, Baseten) are non-gating context only; no_improvement and regressed are complete valid results.",
+  "verdict": "completed"
+}

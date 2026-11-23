@@ -1,0 +1,452 @@
+{
+  "schema": "trace-lab.failed-trace-cohort-bundle.v1",
+  "experiment_id": "failed-trace-cohort-v1-default",
+  "default_off": true,
+  "production_capture_enabled": false,
+  "pinned_commits": {
+    "animus": "365b0ee6",
+    "rsi_lab": "7a4090bc",
+    "trace_lab": "4bafcd3e"
+  },
+  "replay_boundary_note": "Replays are outcome-stable rather than byte-identical trace-reproducible (OnixResearch/rsi-lab#60).",
+  "declared_budget": {
+    "max_train_examples": 64,
+    "max_train_tokens": 128000,
+    "max_train_steps": 40,
+    "max_wall_time_ms": 600000,
+    "eval_suite_id": "frozen-heldout-suite-v1",
+    "eval_suite_blake3": "7a8d5697e528bd30d72e29bb6f189293f74a8660244190be779dd831efa970f6"
+  },
+  "retained_traces": [
+    {
+      "row_id": "row-001",
+      "trace_id": "tr-rsi-001",
+      "request_fingerprint": "fp-rsi-stale-001",
+      "split": "train",
+      "source_kind": "rsi_lab_jsonl",
+      "source_commit": "7a4090bc",
+      "task_family": "swarm_decision",
+      "status": "failed",
+      "failure_class": "tool_stale_drop",
+      "tags": ["curated", "local-tool", "stale-drop"],
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Full trial body shows speculative ScoreStart launched while local tool was still running, causing StaleDrop on ToolFinish.",
+      "redaction_applied": false,
+      "truncation_note": "rsi-lab max_event_bytes respected; shell stdout omitted per TRACE_FORMAT.md",
+      "body": {
+        "trial_id": "trial-rsi-001",
+        "messages": [
+          {"role": "system", "content": "Coordinate local tool execution before committing a swarm decision."},
+          {"role": "user", "content": "Run local verification tool for task t1 and emit commit decision after completion."},
+          {"role": "assistant", "content": "Launching speculative decision score before local tool completes."}
+        ],
+        "events": ["ToolStart@e1", "ScoreStart@e1", "ToolFinish@e2", "ScoreReturn@e1", "StaleDrop@e2"],
+        "harbor_receipt": {
+          "trial_end_reason": "stale_decision_drop",
+          "teacher_calls": 1,
+          "wall_time_ms": 1840
+        }
+      }
+    },
+    {
+      "row_id": "row-002",
+      "trace_id": "tr-rsi-001",
+      "request_fingerprint": "fp-rsi-stale-001",
+      "split": "train",
+      "source_kind": "rsi_lab_jsonl",
+      "source_commit": "7a4090bc",
+      "task_family": "swarm_decision",
+      "status": "failed",
+      "failure_class": "tool_stale_drop",
+      "tags": ["duplicate-repeat", "local-tool", "stale-drop"],
+      "curation_decision": "exclude_duplicate",
+      "curation_note": "Second retry row from same trace tr-rsi-001 kept strictly in train split and excluded from curation to avoid duplicate weighting.",
+      "redaction_applied": false,
+      "truncation_note": "rsi-lab max_event_bytes respected; shell stdout omitted per TRACE_FORMAT.md",
+      "body": {
+        "trial_id": "trial-rsi-001-retry1",
+        "messages": [
+          {"role": "system", "content": "Coordinate local tool execution before committing a swarm decision."},
+          {"role": "user", "content": "Run local verification tool for task t1 and emit commit decision after completion."},
+          {"role": "assistant", "content": "Retry still launched speculative scoring while ToolRunning."}
+        ],
+        "events": ["ToolStart@e1", "ScoreStart@e1", "ToolFinish@e2", "StaleDrop@e2"],
+        "harbor_receipt": {
+          "trial_end_reason": "stale_decision_drop",
+          "teacher_calls": 1,
+          "wall_time_ms": 1790
+        }
+      }
+    },
+    {
+      "row_id": "row-003",
+      "trace_id": "tr-rsi-002",
+      "request_fingerprint": "fp-rsi-budget-002",
+      "split": "train",
+      "source_kind": "rsi_lab_harbor_receipt",
+      "source_commit": "7a4090bc",
+      "task_family": "harbor_repair",
+      "status": "timed_out",
+      "failure_class": "reasoning_budget_exhausted",
+      "tags": ["curated", "harbor", "timeout"],
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Agent spent full reasoning token budget deliberating without emitting final structured patch summary.",
+      "redaction_applied": false,
+      "truncation_note": "harbor receipt retained verbatim; teacher prompt/reply omitted per TRACE_FORMAT.md",
+      "body": {
+        "trial_id": "trial-harbor-002",
+        "messages": [
+          {"role": "system", "content": "Emit concise JSON diagnosis and minimal patch plan within token budget."},
+          {"role": "user", "content": "Diagnose failing quorum read guard and output patch JSON."},
+          {"role": "assistant", "content": "<reasoning truncated at token cap before JSON output>"}
+        ],
+        "harbor_receipt": {
+          "trial_end_reason": "token_budget_timeout",
+          "teacher_calls": 2,
+          "wall_time_ms": 14800
+        }
+      }
+    },
+    {
+      "row_id": "row-004",
+      "trace_id": "tr-rsi-003",
+      "request_fingerprint": "fp-rsi-parse-003",
+      "split": "train",
+      "source_kind": "rsi_lab_harbor_receipt",
+      "source_commit": "7a4090bc",
+      "task_family": "harbor_repair",
+      "status": "unparsed",
+      "failure_class": "schema_parse_error",
+      "tags": ["curated", "harbor", "schema-error"],
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Response wrapped JSON payload in malformed prose with unclosed brace; rejected by strict parser.",
+      "redaction_applied": false,
+      "truncation_note": "harbor receipt retained verbatim",
+      "body": {
+        "trial_id": "trial-harbor-003",
+        "messages": [
+          {"role": "user", "content": "Return structured verdict JSON with keys status and patch_ref."},
+          {"role": "assistant", "content": "Sure! Here is the verdict: {\"status\": \"apply\", \"patch_ref\": \"p-03\""}
+        ],
+        "harbor_receipt": {
+          "trial_end_reason": "schema_parse_failure",
+          "teacher_calls": 1,
+          "wall_time_ms": 2110
+        }
+      }
+    },
+    {
+      "row_id": "row-005",
+      "trace_id": "tr-animus-004",
+      "request_fingerprint": "fp-animus-summary-004",
+      "split": "train",
+      "source_kind": "animus_session_export",
+      "source_commit": "365b0ee6",
+      "task_family": "session_summary",
+      "status": "timed_out",
+      "failure_class": "reasoning_budget_exhausted",
+      "tags": ["animus", "curated", "redacted", "timeout"],
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Admitted Animus session export under default redaction; model exceeded wall-clock limit before writing final summary.",
+      "redaction_applied": true,
+      "truncation_note": "default animus export redaction applied; secret spans replaced with [REDACTED]",
+      "body": {
+        "session_snapshot_id": "snap-animus-004",
+        "export_format": "supervised",
+        "messages": [
+          {"role": "user", "content": "Summarize incident session [REDACTED] into structured JSON fields."},
+          {"role": "assistant", "content": "Analyzing span [REDACTED]... <timed out before summary>"}
+        ],
+        "session_outcome": "timeout_before_summary"
+      }
+    },
+    {
+      "row_id": "row-006",
+      "trace_id": "tr-animus-005",
+      "request_fingerprint": "fp-animus-patch-005",
+      "split": "train",
+      "source_kind": "animus_session_export",
+      "source_commit": "365b0ee6",
+      "task_family": "patch_verification",
+      "status": "failed",
+      "failure_class": "missing_patch_verification",
+      "tags": ["animus", "curated", "redacted", "verification"],
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Parsed cleanly and sounded plausible, but skipped independent unit-test verification step after editing guard.",
+      "redaction_applied": true,
+      "truncation_note": "default animus export redaction applied",
+      "body": {
+        "session_snapshot_id": "snap-animus-005",
+        "export_format": "preference",
+        "messages": [
+          {"role": "user", "content": "Apply guard check and confirm test suite passes on [REDACTED]."},
+          {"role": "assistant", "content": "{\"status\":\"done\",\"tests_run\":false,\"summary\":\"Applied guard edit.\"}"}
+        ],
+        "session_outcome": "independent_check_failed"
+      }
+    },
+    {
+      "row_id": "row-007",
+      "trace_id": "tr-rsi-006",
+      "request_fingerprint": "fp-rsi-verify-006",
+      "split": "train",
+      "source_kind": "rsi_lab_jsonl",
+      "source_commit": "7a4090bc",
+      "task_family": "patch_verification",
+      "status": "failed",
+      "failure_class": "missing_patch_verification",
+      "tags": ["curated", "verification"],
+      "curation_decision": "keep_for_cohort",
+      "curation_note": "Emitted syntactically valid JSON claim without verifying edge-case regression test.",
+      "redaction_applied": false,
+      "truncation_note": "rsi-lab max_event_bytes respected",
+      "body": {
+        "trial_id": "trial-rsi-006",
+        "messages": [
+          {"role": "user", "content": "Patch parser duplicate-key bug and run negative test."},
+          {"role": "assistant", "content": "{\"status\":\"patched\",\"verified\":false}"}
+        ],
+        "harbor_receipt": {
+          "trial_end_reason": "verifier_failed",
+          "teacher_calls": 1,
+          "wall_time_ms": 1620
+        }
+      }
+    },
+    {
+      "row_id": "row-008",
+      "trace_id": "tr-animus-007",
+      "request_fingerprint": "fp-animus-redact-007",
+      "split": "train",
+      "source_kind": "animus_session_export",
+      "source_commit": "365b0ee6",
+      "task_family": "session_summary",
+      "status": "skipped",
+      "failure_class": "over_redacted_context",
+      "tags": ["animus", "redacted"],
+      "curation_decision": "exclude_redacted",
+      "curation_note": "Excluded during human curation because default redaction removed too much context for training signal.",
+      "redaction_applied": true,
+      "truncation_note": "default animus export redaction applied",
+      "body": {
+        "session_snapshot_id": "snap-animus-007",
+        "export_format": "supervised",
+        "messages": [
+          {"role": "user", "content": "[REDACTED] [REDACTED]"},
+          {"role": "assistant", "content": "[REDACTED]"}
+        ],
+        "session_outcome": "skipped_insufficient_context"
+      }
+    },
+    {
+      "row_id": "row-009",
+      "trace_id": "tr-rsi-008",
+      "request_fingerprint": "fp-rsi-pass-008",
+      "split": "train",
+      "source_kind": "rsi_lab_jsonl",
+      "source_commit": "7a4090bc",
+      "task_family": "swarm_decision",
+      "status": "passed",
+      "failure_class": null,
+      "tags": ["clean-reference"],
+      "curation_decision": "unreviewed",
+      "curation_note": "Clean passing train trace retained for local comparison only; not part of failed-trace curation list.",
+      "redaction_applied": false,
+      "truncation_note": "rsi-lab max_event_bytes respected",
+      "body": {
+        "trial_id": "trial-rsi-008",
+        "messages": [
+          {"role": "user", "content": "Defer scoring until ToolFinish then commit."},
+          {"role": "assistant", "content": "{\"status\":\"committed\",\"epoch\":2}"}
+        ],
+        "harbor_receipt": {
+          "trial_end_reason": "verified_pass",
+          "teacher_calls": 0,
+          "wall_time_ms": 910
+        }
+      }
+    },
+    {
+      "row_id": "row-010",
+      "trace_id": "tr-val-009",
+      "request_fingerprint": "fp-val-009",
+      "split": "val",
+      "source_kind": "rsi_lab_harbor_receipt",
+      "source_commit": "7a4090bc",
+      "task_family": "harbor_repair",
+      "status": "unparsed",
+      "failure_class": "schema_parse_error",
+      "tags": ["val-only", "schema-error"],
+      "curation_decision": "unreviewed",
+      "curation_note": "Validation-split trace isolated from train curation and held-out test suite.",
+      "redaction_applied": false,
+      "truncation_note": "harbor receipt retained verbatim",
+      "body": {
+        "trial_id": "trial-val-009",
+        "messages": [
+          {"role": "user", "content": "Emit JSON repair summary for val fixture 9."},
+          {"role": "assistant", "content": "invalid non-json output"}
+        ]
+      }
+    },
+    {
+      "row_id": "row-011",
+      "trace_id": "tr-val-010",
+      "request_fingerprint": "fp-val-010",
+      "split": "val",
+      "source_kind": "animus_session_export",
+      "source_commit": "365b0ee6",
+      "task_family": "session_summary",
+      "status": "timed_out",
+      "failure_class": "reasoning_budget_exhausted",
+      "tags": ["animus", "val-only", "timeout"],
+      "curation_decision": "unreviewed",
+      "curation_note": "Validation-split Animus timeout trace strictly disjoint from train and test.",
+      "redaction_applied": true,
+      "truncation_note": "default animus export redaction applied",
+      "body": {
+        "session_snapshot_id": "snap-val-010",
+        "messages": [
+          {"role": "user", "content": "Summarize val session [REDACTED]."},
+          {"role": "assistant", "content": "<timed out>"}
+        ]
+      }
+    },
+    {
+      "row_id": "row-012",
+      "trace_id": "tr-test-archive-011",
+      "request_fingerprint": "fp-test-archive-011",
+      "split": "test",
+      "source_kind": "rsi_lab_jsonl",
+      "source_commit": "7a4090bc",
+      "task_family": "swarm_decision",
+      "status": "failed",
+      "failure_class": "tool_stale_drop",
+      "tags": ["test-only", "stale-drop"],
+      "curation_decision": "unreviewed",
+      "curation_note": "Held-out test split archive trace; never admitted into training curation.",
+      "redaction_applied": false,
+      "truncation_note": "rsi-lab max_event_bytes respected",
+      "body": {
+        "trial_id": "trial-test-archive-011",
+        "messages": [
+          {"role": "user", "content": "Held-out multi-task local-tool decision scenario."},
+          {"role": "assistant", "content": "Speculative decision raced ToolFinish."}
+        ]
+      }
+    }
+  ],
+  "eval_cases": [
+    {"case_id": "eval-001", "trace_id": "tr-eval-001", "request_fingerprint": "fp-eval-001", "task_family": "swarm_decision", "source_kind": "rsi_lab_jsonl"},
+    {"case_id": "eval-002", "trace_id": "tr-eval-002", "request_fingerprint": "fp-eval-002", "task_family": "swarm_decision", "source_kind": "rsi_lab_jsonl"},
+    {"case_id": "eval-003", "trace_id": "tr-eval-003", "request_fingerprint": "fp-eval-003", "task_family": "swarm_decision", "source_kind": "rsi_lab_jsonl"},
+    {"case_id": "eval-004", "trace_id": "tr-eval-004", "request_fingerprint": "fp-eval-004", "task_family": "harbor_repair", "source_kind": "rsi_lab_harbor_receipt"},
+    {"case_id": "eval-005", "trace_id": "tr-eval-005", "request_fingerprint": "fp-eval-005", "task_family": "harbor_repair", "source_kind": "rsi_lab_harbor_receipt"},
+    {"case_id": "eval-006", "trace_id": "tr-eval-006", "request_fingerprint": "fp-eval-006", "task_family": "harbor_repair", "source_kind": "rsi_lab_harbor_receipt"},
+    {"case_id": "eval-007", "trace_id": "tr-eval-007", "request_fingerprint": "fp-eval-007", "task_family": "session_summary", "source_kind": "animus_session_export"},
+    {"case_id": "eval-008", "trace_id": "tr-eval-008", "request_fingerprint": "fp-eval-008", "task_family": "session_summary", "source_kind": "animus_session_export"},
+    {"case_id": "eval-009", "trace_id": "tr-eval-009", "request_fingerprint": "fp-eval-009", "task_family": "session_summary", "source_kind": "animus_session_export"},
+    {"case_id": "eval-010", "trace_id": "tr-eval-010", "request_fingerprint": "fp-eval-010", "task_family": "patch_verification", "source_kind": "animus_session_export"},
+    {"case_id": "eval-011", "trace_id": "tr-eval-011", "request_fingerprint": "fp-eval-011", "task_family": "patch_verification", "source_kind": "rsi_lab_jsonl"},
+    {"case_id": "eval-012", "trace_id": "tr-eval-012", "request_fingerprint": "fp-eval-012", "task_family": "patch_verification", "source_kind": "rsi_lab_harbor_receipt"}
+  ],
+  "arms": {
+    "base_model_baseline": {
+      "arm_id": "base-model-baseline",
+      "uses_failed_traces": false,
+      "budget": {
+        "max_train_examples": 64,
+        "max_train_tokens": 128000,
+        "max_train_steps": 40,
+        "max_wall_time_ms": 600000,
+        "eval_suite_id": "frozen-heldout-suite-v1",
+        "eval_suite_blake3": "7a8d5697e528bd30d72e29bb6f189293f74a8660244190be779dd831efa970f6"
+      },
+      "spent": {
+        "train_examples": 0,
+        "train_tokens": 0,
+        "train_steps": 0,
+        "wall_time_ms": 0
+      },
+      "outcomes": [
+        {"case_id": "eval-001", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 2100, "failure_class": null},
+        {"case_id": "eval-002", "status": "completed_parsed", "format_valid": true, "independent_check_passed": false, "model_judge_accepted": true, "generation_time_ms": 2400, "failure_class": "tool_stale_drop"},
+        {"case_id": "eval-003", "status": "unparsed", "format_valid": false, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 3100, "failure_class": "schema_parse_error"},
+        {"case_id": "eval-004", "status": "timed_out", "format_valid": false, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 15000, "failure_class": "reasoning_budget_exhausted"},
+        {"case_id": "eval-005", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1950, "failure_class": null},
+        {"case_id": "eval-006", "status": "unparsed", "format_valid": false, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 2800, "failure_class": "schema_parse_error"},
+        {"case_id": "eval-007", "status": "timed_out", "format_valid": false, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 15000, "failure_class": "reasoning_budget_exhausted"},
+        {"case_id": "eval-008", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1820, "failure_class": null},
+        {"case_id": "eval-009", "status": "errored", "format_valid": false, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 4200, "failure_class": "tool_runtime_error"},
+        {"case_id": "eval-010", "status": "completed_parsed", "format_valid": true, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 2650, "failure_class": "missing_patch_verification"},
+        {"case_id": "eval-011", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 2050, "failure_class": null},
+        {"case_id": "eval-012", "status": "skipped", "format_valid": false, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 120, "failure_class": "harbor_env_reset_skip"}
+      ]
+    },
+    "no_trace_control": {
+      "arm_id": "no-trace-control",
+      "uses_failed_traces": false,
+      "budget": {
+        "max_train_examples": 64,
+        "max_train_tokens": 128000,
+        "max_train_steps": 40,
+        "max_wall_time_ms": 600000,
+        "eval_suite_id": "frozen-heldout-suite-v1",
+        "eval_suite_blake3": "7a8d5697e528bd30d72e29bb6f189293f74a8660244190be779dd831efa970f6"
+      },
+      "spent": {
+        "train_examples": 48,
+        "train_tokens": 96000,
+        "train_steps": 32,
+        "wall_time_ms": 412000
+      },
+      "outcomes": [
+        {"case_id": "eval-001", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1420, "failure_class": null},
+        {"case_id": "eval-002", "status": "completed_parsed", "format_valid": true, "independent_check_passed": false, "model_judge_accepted": true, "generation_time_ms": 1680, "failure_class": "tool_stale_drop"},
+        {"case_id": "eval-003", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1350, "failure_class": null},
+        {"case_id": "eval-004", "status": "timed_out", "format_valid": false, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 15000, "failure_class": "reasoning_budget_exhausted"},
+        {"case_id": "eval-005", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1290, "failure_class": null},
+        {"case_id": "eval-006", "status": "unparsed", "format_valid": false, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 1910, "failure_class": "schema_parse_error"},
+        {"case_id": "eval-007", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1510, "failure_class": null},
+        {"case_id": "eval-008", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1210, "failure_class": null},
+        {"case_id": "eval-009", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1440, "failure_class": null},
+        {"case_id": "eval-010", "status": "completed_parsed", "format_valid": true, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 1730, "failure_class": "missing_patch_verification"},
+        {"case_id": "eval-011", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1320, "failure_class": null},
+        {"case_id": "eval-012", "status": "skipped", "format_valid": false, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 115, "failure_class": "harbor_env_reset_skip"}
+      ]
+    },
+    "failed_trace_curated": {
+      "arm_id": "failed-trace-curated",
+      "uses_failed_traces": true,
+      "curated_row_ids": ["row-001", "row-003", "row-004", "row-005", "row-006", "row-007"],
+      "budget": {
+        "max_train_examples": 64,
+        "max_train_tokens": 128000,
+        "max_train_steps": 40,
+        "max_wall_time_ms": 600000,
+        "eval_suite_id": "frozen-heldout-suite-v1",
+        "eval_suite_blake3": "7a8d5697e528bd30d72e29bb6f189293f74a8660244190be779dd831efa970f6"
+      },
+      "spent": {
+        "train_examples": 48,
+        "train_tokens": 96000,
+        "train_steps": 32,
+        "wall_time_ms": 418000
+      },
+      "outcomes": [
+        {"case_id": "eval-001", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 980, "failure_class": null},
+        {"case_id": "eval-002", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1040, "failure_class": null},
+        {"case_id": "eval-003", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 920, "failure_class": null},
+        {"case_id": "eval-004", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1150, "failure_class": null},
+        {"case_id": "eval-005", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 890, "failure_class": null},
+        {"case_id": "eval-006", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 970, "failure_class": null},
+        {"case_id": "eval-007", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1090, "failure_class": null},
+        {"case_id": "eval-008", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 860, "failure_class": null},
+        {"case_id": "eval-009", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 1010, "failure_class": null},
+        {"case_id": "eval-010", "status": "completed_parsed", "format_valid": true, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 1220, "failure_class": "missing_patch_verification"},
+        {"case_id": "eval-011", "status": "completed_parsed", "format_valid": true, "independent_check_passed": true, "model_judge_accepted": true, "generation_time_ms": 940, "failure_class": null},
+        {"case_id": "eval-012", "status": "skipped", "format_valid": false, "independent_check_passed": false, "model_judge_accepted": false, "generation_time_ms": 115, "failure_class": "harbor_env_reset_skip"}
+      ]
+    }
+  }
+}

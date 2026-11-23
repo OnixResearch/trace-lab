@@ -1,0 +1,26 @@
+{
+  "budget_matched": true,
+  "cohort_comparison_blake3": "45bb62c4d3044c50eee4bb87b58a18751b933ee0a87fcc21a2e4b8a116972fab",
+  "default_off": true,
+  "eval_suite_matched": true,
+  "experiment_id": "failed-trace-cohort-v1-default",
+  "input_blake3": "eef7757c1e198e8e2a9eed76ed2ff70cc06a5f5f98c0af1da639af7d93db5394",
+  "input_bytes": 25279,
+  "input_source": "file",
+  "issue": null,
+  "outcome_classification": "improved",
+  "pinned_commits": {
+    "animus": "365b0ee6",
+    "rsi_lab": "7a4090bc",
+    "trace_lab": "4bafcd3e"
+  },
+  "production_capture_enabled": false,
+  "quarantined_rows": 0,
+  "replay_boundary_note": "Replays are outcome-stable rather than byte-identical trace-reproducible (OnixResearch/rsi-lab#60).",
+  "schema": "trace-lab.failed-trace-cohort-run.v1",
+  "scope": "bounded local failed-trace curation and matched-budget cohort comparison; not a hosted dashboard, production capture, or runtime qualification",
+  "search_index_blake3": "a15085a7eeeedffee044cc44c9bc3d94de63c94d7587b1f2c035b6653febe040",
+  "split_isolated": true,
+  "summary_blake3": "f5a687124b78e2d3fd0194b455a48b4595801c68305f76045047d0fe12a0bd21",
+  "verdict": "completed"
+}

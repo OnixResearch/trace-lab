@@ -1,4 +1,5 @@
 mod checker;
+mod cohort;
 mod mapping;
 mod packed;
 mod swarm_core;
@@ -13,7 +14,7 @@ use std::process::ExitCode;
 
 use serde_json::{Value, json};
 
-const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR";
+const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR\n  trace-lab trace-cohort-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR";
 const MODEL_MAX_BYTES: usize = 32 * 1024;
 const CONFIG_MAX_BYTES: usize = 4 * 1024;
 const CHECKER_MAX_BYTES: usize = 128 * 1024 * 1024;
@@ -36,6 +37,7 @@ fn request() -> Result<u8> {
         Some("validate-aspen-read-window") => request_aspen(args, mapping::Arm::Observed),
         Some("validate-aspen-guard-control") => request_aspen(args, mapping::Arm::GuardControl),
         Some("validate-swarm-core-timing") => request_swarm_core(args),
+        Some("trace-cohort-benchmark") => request_trace_cohort(args),
         _ => Err(USAGE.into()),
     }
 }
@@ -196,6 +198,114 @@ fn request_swarm_core(args: impl Iterator<Item = OsString>) -> Result<u8> {
             .and_then(|f| f.invariant.or(Some(f.check)));
         finish(&root, &mut result, "invalid", issue, 1)
     }
+}
+
+// r[impl tracelab.failed-trace-cohort.benchmark]
+fn request_trace_cohort(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let mut input_path: Option<OsString> = None;
+    let mut input_digest: Option<OsString> = None;
+    let mut out_path: Option<OsString> = None;
+
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("--input") => {
+                if input_path.is_some() {
+                    return Err("duplicate --input flag".into());
+                }
+                input_path = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--input-b3") => {
+                if input_digest.is_some() {
+                    return Err("duplicate --input-b3 flag".into());
+                }
+                input_digest = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--out") => {
+                if out_path.is_some() {
+                    return Err("duplicate --out flag".into());
+                }
+                out_path = Some(args.next().ok_or(USAGE)?);
+            }
+            _ => return Err(USAGE.into()),
+        }
+    }
+
+    let out = out_path.ok_or(USAGE)?;
+    let (input_bytes, input_source) = match &input_path {
+        Some(path) => (
+            read_bounded_regular_file(path, cohort::COHORT_INPUT_MAX_BYTES)?,
+            "file",
+        ),
+        None => (cohort::DEFAULT_COHORT_FIXTURE.to_vec(), "embedded-default"),
+    };
+
+    let actual_digest = blake3::hash(&input_bytes);
+    if let Some(expected) = &input_digest {
+        matches_digest(expected, actual_digest)?;
+    }
+
+    // A fresh, private directory prevents stale reports or overwriting an earlier run.
+    DirBuilder::new().mode(0o700).create(&out)?;
+    let root = Path::new(&out).canonicalize()?;
+
+    let mut result = json!({
+        "schema": "trace-lab.failed-trace-cohort-run.v1",
+        "input_source": input_source,
+        "input_blake3": actual_digest.to_hex().as_str(),
+        "input_bytes": input_bytes.len(),
+        "default_off": true,
+        "production_capture_enabled": false,
+        "scope": "bounded local failed-trace curation and matched-budget cohort comparison; not a hosted dashboard, production capture, or runtime qualification"
+    });
+
+    let bundle = match cohort::parse_bundle(&input_bytes) {
+        Ok(bundle) => bundle,
+        Err(issue) => return finish(&root, &mut result, "input-unsupported", Some(issue), 3),
+    };
+
+    let eval = cohort::evaluate(&bundle);
+    let comparison_bytes = serde_json::to_vec_pretty(&eval.comparison_json())?;
+    let search_index_bytes = serde_json::to_vec_pretty(&eval.search_index.to_json())?;
+    let summary_bytes = eval.render_summary_md().into_bytes();
+
+    std::fs::write(root.join("cohort_comparison.json"), &comparison_bytes)?;
+    std::fs::write(root.join("search_index.json"), &search_index_bytes)?;
+    std::fs::write(root.join("summary.md"), &summary_bytes)?;
+
+    result["experiment_id"] = json!(eval.experiment_id);
+    result["default_off"] = json!(eval.default_off);
+    result["production_capture_enabled"] = json!(eval.production_capture_enabled);
+    result["pinned_commits"] = json!(eval.pinned_commits);
+    result["replay_boundary_note"] = json!(eval.replay_boundary_note);
+    result["split_isolated"] = json!(eval.split_isolation.isolated);
+    result["budget_matched"] = json!(eval.budget_matched);
+    result["eval_suite_matched"] = json!(eval.eval_suite_matched);
+    result["quarantined_rows"] = json!(eval.split_isolation.quarantined_row_ids.len());
+    result["outcome_classification"] = json!(
+        eval.curated_vs_control
+            .as_ref()
+            .map(|d| d.outcome_classification)
+    );
+    result["cohort_comparison_blake3"] = json!(blake3::hash(&comparison_bytes).to_hex().as_str());
+    result["search_index_blake3"] = json!(blake3::hash(&search_index_bytes).to_hex().as_str());
+    result["summary_blake3"] = json!(blake3::hash(&summary_bytes).to_hex().as_str());
+
+    if eval.valid {
+        finish(&root, &mut result, "completed", None, 0)
+    } else {
+        finish(&root, &mut result, "invalid", eval.primary_issue, 1)
+    }
+}
+
+fn read_bounded_regular_file(path: &OsStr, maximum: usize) -> Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    selected_file(path, maximum)?
+        .take(maximum as u64 + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() > maximum {
+        return Err("selected input exceeds its bound".into());
+    }
+    Ok(bytes)
 }
 
 fn finish(

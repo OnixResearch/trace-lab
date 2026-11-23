@@ -53,3 +53,16 @@ cargo build --locked
 ```
 
 Exit codes match the Aspen lane: `0` is `valid`, `1` is `invalid` (transition or invariant violation), `2` is invocation/digest/config error, and `3` is `mapping-unsupported` (malformed, truncated, extra-field, oversized, mode-mismatched, or non-monotonic-timestamp trace). Each run writes deterministic `run.json`, `sample.json` (`dive-trace` v1), and `check.json` into the fresh `0o700` output directory. Retained TLC proofs and Wave B/C fixture runs live under [`evidence/swarm-core/verification.md`](evidence/swarm-core/verification.md).
+
+## Failed-trace curation index & matched-budget cohort benchmark
+
+The opt-in, default-off cohort harness for [Trace Lab #1](https://github.com/OnixResearch/trace-lab/issues/1) retains bounded `rsi-lab` JSONL traces, Harbor receipts, and admitted `animus` session-journal exports with full trial bodies preserved for local human search and curation, enforces strict trace-level and repeat-request (`trace_id` + `request_fingerprint`) split isolation across `train`/`val`/`test` and the frozen held-out evaluation suite, and compares `failed-trace-curated` against `no-trace-control` (plus optional pre-training `base-model-baseline`) under a pre-declared matched budget.
+
+```sh
+cargo build --locked
+./target/debug/trace-lab trace-cohort-benchmark \
+  [--input fixtures/failed-trace-cohort/default_cohort.json] \
+  --out "$new_output_directory"
+```
+
+Each run creates a fresh `0o700` directory and writes deterministic `run.json`, `cohort_comparison.json`, `search_index.json`, and `summary.md` with exact full denominators (including `completed_parsed`, `unparsed`, `timed_out`, `errored`, and `skipped` rows) and explicitly separated `format_validity_rate`, `independent_check_pass_rate`, optional non-gating `model_judge_accept_rate`, `generation_time_ms` (`median`/`mean`/`p95`), and `repeated_failure_rate` on previously-seen training failure classes. Exit `0` is `completed` (including neutral `no_improvement` or `regressed` findings), `1` is `invalid` (cross-split leakage quarantined, budget mismatch/overrun, eval-suite mismatch, or policy violation), `2` is invocation/IO/digest error, and `3` is `input-unsupported` (malformed JSON, duplicate JSON keys, path leak, or contradictory outcome state). Retained runs live under [`evidence/failed-trace-cohort/verification.md`](evidence/failed-trace-cohort/verification.md).

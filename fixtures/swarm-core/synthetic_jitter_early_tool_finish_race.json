@@ -1,0 +1,48 @@
+{
+  "schema": "swarm-core-decision-timing-trace-v1",
+  "source_commit": "a3aaace19cd8ddf07905d2f94cbfca87cc17c997",
+  "scenario": "synthetic/timing-jitter/early-tool-finish-race",
+  "mode": "speculative",
+  "events": [
+    {
+      "kind": "ToolStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 1,
+      "ts_ms": 100,
+      "mode": "speculative"
+    },
+    {
+      "kind": "ScoreStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 1,
+      "ts_ms": 101,
+      "mode": "speculative"
+    },
+    {
+      "kind": "ToolFinish",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 212,
+      "mode": "speculative"
+    },
+    {
+      "kind": "ScoreReturn",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 1,
+      "ts_ms": 213,
+      "mode": "speculative"
+    },
+    {
+      "kind": "StaleDrop",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 1,
+      "ts_ms": 214,
+      "mode": "speculative"
+    }
+  ]
+}

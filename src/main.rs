@@ -1,6 +1,7 @@
 mod checker;
 mod mapping;
 mod packed;
+mod swarm_core;
 
 use std::ffi::{OsStr, OsString};
 use std::fs::{DirBuilder, File};
@@ -12,7 +13,7 @@ use std::process::ExitCode;
 
 use serde_json::{Value, json};
 
-const USAGE: &str = "usage: trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR";
+const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR";
 const MODEL_MAX_BYTES: usize = 32 * 1024;
 const CONFIG_MAX_BYTES: usize = 4 * 1024;
 const CHECKER_MAX_BYTES: usize = 128 * 1024 * 1024;
@@ -31,11 +32,15 @@ fn main() -> ExitCode {
 
 fn request() -> Result<u8> {
     let mut args = std::env::args_os().skip(1);
-    let arm = match args.next().as_ref().and_then(|value| value.to_str()) {
-        Some("validate-aspen-read-window") => mapping::Arm::Observed,
-        Some("validate-aspen-guard-control") => mapping::Arm::GuardControl,
-        _ => return Err(USAGE.into()),
-    };
+    match args.next().as_ref().and_then(|value| value.to_str()) {
+        Some("validate-aspen-read-window") => request_aspen(args, mapping::Arm::Observed),
+        Some("validate-aspen-guard-control") => request_aspen(args, mapping::Arm::GuardControl),
+        Some("validate-swarm-core-timing") => request_swarm_core(args),
+        _ => Err(USAGE.into()),
+    }
+}
+
+fn request_aspen(args: impl Iterator<Item = OsString>, arm: mapping::Arm) -> Result<u8> {
     let [
         capture,
         capture_digest,
@@ -116,6 +121,80 @@ fn request() -> Result<u8> {
         Ok("unsupported") => finish(&root, &mut result, "checker-unsupported", None, 3),
         Ok(_) => Err("unhandled-checker-result".into()),
         Err(issue) => finish(&root, &mut result, "checker-error", Some(issue), 2),
+    }
+}
+
+fn request_swarm_core(args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let [
+        trace_path,
+        trace_digest,
+        model_path,
+        model_digest,
+        config_path,
+        config_digest,
+        out,
+    ]: [OsString; 7] = args
+        .take(8)
+        .collect::<Vec<_>>()
+        .try_into()
+        .map_err(|_| USAGE)?;
+    let trace_bytes = selected_bytes(
+        &trace_path,
+        &trace_digest,
+        swarm_core::mapping::TRACE_MAX_BYTES,
+    )?;
+    let model_bytes = selected_bytes(&model_path, &model_digest, MODEL_MAX_BYTES)?;
+    let config_bytes = selected_bytes(&config_path, &config_digest, CONFIG_MAX_BYTES)?;
+
+    swarm_core::checker::validate_model(&model_bytes)?;
+    let model_cfg = swarm_core::checker::parse_config(&config_bytes)?;
+
+    // A fresh, private directory prevents stale reports or overwriting an earlier run.
+    DirBuilder::new().mode(0o700).create(&out)?;
+    let root = Path::new(&out).canonicalize()?;
+    std::fs::write(root.join("trace.json"), &trace_bytes)?;
+    std::fs::write(root.join(swarm_core::checker::MODEL), &model_bytes)?;
+    std::fs::write(root.join(swarm_core::checker::CONFIG), &config_bytes)?;
+
+    let mut result = json!({
+        "schema": "trace-lab.swarm-core-decision-timing-check.v1",
+        "trace_blake3": trace_digest.to_str(),
+        "model_blake3": model_digest.to_str(),
+        "config_blake3": config_digest.to_str(),
+        "config_defer_for_local_tool": model_cfg.defer_for_local_tool,
+        "config_allow_external_inbox": model_cfg.allow_external_inbox,
+        "config_max_epoch": model_cfg.max_epoch,
+        "scope": "selected finite swarm-core timing behavior only; not full runtime qualification"
+    });
+
+    let mapped = match swarm_core::mapping::map(&trace_bytes) {
+        Ok(mapped) => mapped,
+        Err(issue) => return finish(&root, &mut result, "mapping-unsupported", Some(issue), 3),
+    };
+    let sample_bytes = serde_json::to_vec(&mapped.to_dive_trace_json())?;
+    result["source_commit"] = json!(mapped.source_commit);
+    result["scenario"] = json!(mapped.scenario);
+    result["trace_mode"] = json!(mapped.mode.as_str());
+    result["trace_mode_defers_for_local_tool"] = json!(mapped.mode.defers_for_local_tool());
+    result["event_count"] = json!(mapped.events.len());
+    result["state_count"] = json!(mapped.states.len());
+    result["sample_blake3"] = json!(blake3::hash(&sample_bytes).to_hex().as_str());
+    std::fs::write(root.join(swarm_core::checker::TRACE), &sample_bytes)?;
+
+    let report = swarm_core::checker::check(&mapped, &model_cfg);
+    let report_bytes = serde_json::to_vec_pretty(&report.to_json())?;
+    result["check_report_blake3"] = json!(blake3::hash(&report_bytes).to_hex().as_str());
+    result["invariant_violation_count"] = json!(report.invariant_violations.len());
+    std::fs::write(root.join(swarm_core::checker::REPORT), &report_bytes)?;
+
+    if report.valid {
+        finish(&root, &mut result, "valid", None, 0)
+    } else {
+        let issue = report
+            .failure
+            .as_ref()
+            .and_then(|f| f.invariant.or(Some(f.check)));
+        finish(&root, &mut result, "invalid", issue, 1)
     }
 }
 

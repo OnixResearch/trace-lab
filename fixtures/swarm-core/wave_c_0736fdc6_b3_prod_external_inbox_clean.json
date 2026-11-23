@@ -1,0 +1,80 @@
+{
+  "schema": "swarm-core-decision-timing-trace-v1",
+  "source_commit": "0736fdc688bba666522b8135b129aca359d468bb",
+  "scenario": "wave-c3/b3-prod/external-inbox-invalidation/clean",
+  "mode": "defer_local_tool",
+  "events": [
+    {
+      "kind": "ToolStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 1,
+      "ts_ms": 10,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ToolFinish",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 121,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 122,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "InboxArrival",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 3,
+      "ts_ms": 140,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreReturn",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 165,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "StaleDrop",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 166,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 3,
+      "ts_ms": 167,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreReturn",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 3,
+      "ts_ms": 210,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "DecisionCommit",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 3,
+      "ts_ms": 211,
+      "mode": "defer_local_tool"
+    }
+  ]
+}

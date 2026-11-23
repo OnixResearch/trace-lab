@@ -1,0 +1,21 @@
+{
+  "check_report_blake3": "25bd5ccb998974bf3aedc9716658cdb59b313d9776f0bb28ca4e81d87866640e",
+  "config_allow_external_inbox": true,
+  "config_blake3": "578a9995b4b76a2644d51d00a6cdbdefd44f668bb5ed7148d33fb20f5e5fa96e",
+  "config_defer_for_local_tool": true,
+  "config_max_epoch": 6,
+  "event_count": 13,
+  "invariant_violation_count": 0,
+  "issue": null,
+  "model_blake3": "ded23da2c6e87c3e7e763e5fd6715085a4cd40aea29654050aa884389aad5fb7",
+  "sample_blake3": "0c2b6804e1295e9b2e48bc8406e3b83673340ca262120c6e5d3c3f2029269582",
+  "scenario": "wave-c1/b2-det/cooperative-4/single-agent/clean",
+  "schema": "trace-lab.swarm-core-decision-timing-check.v1",
+  "scope": "selected finite swarm-core timing behavior only; not full runtime qualification",
+  "source_commit": "f48eeaa6321a3eb287d4696650e449b0dff0800b",
+  "state_count": 14,
+  "trace_blake3": "2c54652cbfe15c0e6e5ce1e0dbc05fed5086183366f5086e10b30ee42a22be86",
+  "trace_mode": "deterministic_eval",
+  "trace_mode_defers_for_local_tool": true,
+  "verdict": "valid"
+}

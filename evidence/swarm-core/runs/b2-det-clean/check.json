@@ -1,0 +1,10 @@
+{
+  "allow_external_inbox": true,
+  "defer_for_local_tool": true,
+  "failure": null,
+  "invariant_violations": [],
+  "length": 14,
+  "max_epoch": 6,
+  "result": "valid",
+  "schema": "trace-lab.swarm-core-decision-timing-check-report.v1"
+}

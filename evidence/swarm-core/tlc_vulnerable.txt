@@ -1,0 +1,99 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 1 and seed 1 with 1 worker on 32 cores with 27305MB heap and 64MB offheap memory (Linux 6.18.60 amd64, Oracle Corporation 1.8.0_504 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file specs/SwarmCoreDecisionTiming.tla
+Parsing file <tlc-stdlib>/Naturals.tla
+Semantic processing of module Naturals
+Semantic processing of module SwarmCoreDecisionTiming
+Starting... (<timestamp>)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at <timestamp>.
+Error: Invariant NoLocalToolStaleDrop is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ dirty = [t1 |-> TRUE]
+/\ epoch = [t1 |-> 0]
+/\ toolResultPending = [t1 |-> FALSE]
+/\ scoreLaunchedWhileToolRunning = [t1 |-> FALSE]
+/\ inFlightCount = [t1 |-> 0]
+/\ scoreState = [t1 |-> "None"]
+/\ localToolStaleDrop = [t1 |-> FALSE]
+/\ scoreEpoch = [t1 |-> 0]
+/\ toolState = [t1 |-> "Idle"]
+/\ scoreStartedAfterToolDone = [t1 |-> FALSE]
+/\ toolDoneEpoch = [t1 |-> 0]
+/\ lastCommittedEpoch = [t1 |-> 0]
+
+State 2: <ToolStart line 106, col 5 to line 118, col 9 of module SwarmCoreDecisionTiming>
+/\ dirty = [t1 |-> TRUE]
+/\ epoch = [t1 |-> 1]
+/\ toolResultPending = [t1 |-> FALSE]
+/\ scoreLaunchedWhileToolRunning = [t1 |-> FALSE]
+/\ inFlightCount = [t1 |-> 0]
+/\ scoreState = [t1 |-> "None"]
+/\ localToolStaleDrop = [t1 |-> FALSE]
+/\ scoreEpoch = [t1 |-> 0]
+/\ toolState = [t1 |-> "ToolRunning"]
+/\ scoreStartedAfterToolDone = [t1 |-> FALSE]
+/\ toolDoneEpoch = [t1 |-> 0]
+/\ lastCommittedEpoch = [t1 |-> 0]
+
+State 3: <ScoreStart line 166, col 5 to line 181, col 9 of module SwarmCoreDecisionTiming>
+/\ dirty = [t1 |-> FALSE]
+/\ epoch = [t1 |-> 1]
+/\ toolResultPending = [t1 |-> FALSE]
+/\ scoreLaunchedWhileToolRunning = [t1 |-> TRUE]
+/\ inFlightCount = [t1 |-> 1]
+/\ scoreState = [t1 |-> "ScoringInFlight"]
+/\ localToolStaleDrop = [t1 |-> FALSE]
+/\ scoreEpoch = [t1 |-> 1]
+/\ toolState = [t1 |-> "ToolRunning"]
+/\ scoreStartedAfterToolDone = [t1 |-> FALSE]
+/\ toolDoneEpoch = [t1 |-> 0]
+/\ lastCommittedEpoch = [t1 |-> 0]
+
+State 4: <ToolFinish line 127, col 5 to line 138, col 9 of module SwarmCoreDecisionTiming>
+/\ dirty = [t1 |-> TRUE]
+/\ epoch = [t1 |-> 2]
+/\ toolResultPending = [t1 |-> TRUE]
+/\ scoreLaunchedWhileToolRunning = [t1 |-> TRUE]
+/\ inFlightCount = [t1 |-> 1]
+/\ scoreState = [t1 |-> "ScoringInFlight"]
+/\ localToolStaleDrop = [t1 |-> FALSE]
+/\ scoreEpoch = [t1 |-> 1]
+/\ toolState = [t1 |-> "ToolDone"]
+/\ scoreStartedAfterToolDone = [t1 |-> FALSE]
+/\ toolDoneEpoch = [t1 |-> 2]
+/\ lastCommittedEpoch = [t1 |-> 0]
+
+State 5: <ScoreReturn line 187, col 5 to line 194, col 9 of module SwarmCoreDecisionTiming>
+/\ dirty = [t1 |-> TRUE]
+/\ epoch = [t1 |-> 2]
+/\ toolResultPending = [t1 |-> TRUE]
+/\ scoreLaunchedWhileToolRunning = [t1 |-> TRUE]
+/\ inFlightCount = [t1 |-> 1]
+/\ scoreState = [t1 |-> "ScoreReady"]
+/\ localToolStaleDrop = [t1 |-> FALSE]
+/\ scoreEpoch = [t1 |-> 1]
+/\ toolState = [t1 |-> "ToolDone"]
+/\ scoreStartedAfterToolDone = [t1 |-> FALSE]
+/\ toolDoneEpoch = [t1 |-> 2]
+/\ lastCommittedEpoch = [t1 |-> 0]
+
+State 6: <StaleDrop line 222, col 5 to line 233, col 91 of module SwarmCoreDecisionTiming>
+/\ dirty = [t1 |-> TRUE]
+/\ epoch = [t1 |-> 2]
+/\ toolResultPending = [t1 |-> TRUE]
+/\ scoreLaunchedWhileToolRunning = [t1 |-> FALSE]
+/\ inFlightCount = [t1 |-> 0]
+/\ scoreState = [t1 |-> "None"]
+/\ localToolStaleDrop = [t1 |-> TRUE]
+/\ scoreEpoch = [t1 |-> 0]
+/\ toolState = [t1 |-> "ToolDone"]
+/\ scoreStartedAfterToolDone = [t1 |-> FALSE]
+/\ toolDoneEpoch = [t1 |-> 2]
+/\ lastCommittedEpoch = [t1 |-> 0]
+
+106 states generated, 81 distinct states found, 40 states left on queue.
+The depth of the complete state graph search is 6.
+The average outdegree of the complete state graph is 2 (minimum is 0, the maximum 3 and the 95th percentile is 3).
+Finished (<timestamp>)

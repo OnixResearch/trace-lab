@@ -1,0 +1,112 @@
+{
+  "schema": "swarm-core-decision-timing-trace-v1",
+  "source_commit": "f48eeaa6321a3eb287d4696650e449b0dff0800b",
+  "scenario": "wave-c1/b2-det/cooperative-4/single-agent/clean",
+  "mode": "deterministic_eval",
+  "events": [
+    {
+      "kind": "ScoreStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 0,
+      "ts_ms": 0,
+      "mode": "deterministic_eval"
+    },
+    {
+      "kind": "ScoreReturn",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 0,
+      "ts_ms": 0,
+      "mode": "deterministic_eval"
+    },
+    {
+      "kind": "DecisionCommit",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 0,
+      "ts_ms": 0,
+      "mode": "deterministic_eval"
+    },
+    {
+      "kind": "ToolStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 1,
+      "ts_ms": 0,
+      "mode": "deterministic_eval"
+    },
+    {
+      "kind": "ToolFinish",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 111,
+      "mode": "deterministic_eval"
+    },
+    {
+      "kind": "ScoreStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 111,
+      "mode": "deterministic_eval"
+    },
+    {
+      "kind": "ScoreReturn",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 111,
+      "mode": "deterministic_eval"
+    },
+    {
+      "kind": "DecisionCommit",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 111,
+      "mode": "deterministic_eval"
+    },
+    {
+      "kind": "ToolStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 3,
+      "ts_ms": 111,
+      "mode": "deterministic_eval"
+    },
+    {
+      "kind": "ToolFinish",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 4,
+      "ts_ms": 222,
+      "mode": "deterministic_eval"
+    },
+    {
+      "kind": "ScoreStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 4,
+      "ts_ms": 222,
+      "mode": "deterministic_eval"
+    },
+    {
+      "kind": "ScoreReturn",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 4,
+      "ts_ms": 222,
+      "mode": "deterministic_eval"
+    },
+    {
+      "kind": "DecisionCommit",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 4,
+      "ts_ms": 222,
+      "mode": "deterministic_eval"
+    }
+  ]
+}

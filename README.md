@@ -35,3 +35,21 @@ Use the separate `validate-aspen-guard-control` command with a capture issued by
 The `leader-boundary` is `(node, term, last-log-index, last-log-term, commit-index, commit-term, applied-index)`. A `proposal-outcome` is `(request ref, "committed", index, receipt ref)`. A `read-outcome` is `(request ref, "linearizable", disposition, index, receipt ref)`. A `read-ack` is `(source, destination, term, read request ref, delivered transport ref)`. The mapper correlates the pending read with the delivered acknowledgment and current result; earlier write, new write, retry and pending read requests must be distinct. It aliases the fixed roster to `A`, `B`, `C`. Its only derived facts are the prior acknowledged index, the finite phases, the acknowledger union, and empty acknowledgers/zero modeled indexes where there is no pending read or observed result. It does not fix stale facts to make a sample pass.
 
 The checker runs against the same selected model/configuration with `--sample --compat=tlc --seed 0 --fp 0`, no inherited environment, a 20-second deadline, and bounded output. This checks one read-index window, not election safety, command-value linearizability, durable restart, replay, arbitrary schedules, or release eligibility.
+
+## Swarm Core decision, scoring & tool-timing lane
+
+`specs/SwarmCoreDecisionTiming.tla` formally models `swarm-core`'s local-tool lifecycle (`Idle -> ToolRunning -> ToolDone`), decision scoring lifecycle (`None -> ScoringInFlight -> ScoreReady`), task epoch (`task.material`) progression, and both execution modes:
+
+- `SwarmCoreDecisionTiming_vulnerable.cfg` (`DeferForLocalTool = FALSE`): pre-`0736fdc6` speculative scoring where `ScoreStart` while `ToolRunning` can race `ToolFinish` under timing jitter and trigger a `StaleDrop` — TLC produces an explicit `NoLocalToolStaleDrop` counterexample.
+- `SwarmCoreDecisionTiming_fixed.cfg` / `SwarmCoreDecisionTiming_multitask_fixed.cfg` (`DeferForLocalTool = TRUE`): post-`0736fdc6` `Agent::defer_decision_for_local_tool` fix — TLC exhaustively verifies `TypeOK`, `NoLocalToolStaleDrop`, `SingleInFlightDecisionPerTask`, and `ToolCompletionNeverLost`.
+
+Validate a bounded `swarm-core-decision-timing-trace-v1` JSON trace against digest-selected model and configuration files:
+
+```sh
+cargo build --locked
+./target/debug/trace-lab validate-swarm-core-timing \
+  "$trace" "$trace_b3" "$model" "$model_b3" "$config" "$config_b3" \
+  "$new_output_directory"
+```
+
+Exit codes match the Aspen lane: `0` is `valid`, `1` is `invalid` (transition or invariant violation), `2` is invocation/digest/config error, and `3` is `mapping-unsupported` (malformed, truncated, extra-field, oversized, mode-mismatched, or non-monotonic-timestamp trace). Each run writes deterministic `run.json`, `sample.json` (`dive-trace` v1), and `check.json` into the fresh `0o700` output directory. Retained TLC proofs and Wave B/C fixture runs live under [`evidence/swarm-core/verification.md`](evidence/swarm-core/verification.md).

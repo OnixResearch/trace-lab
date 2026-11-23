@@ -1,0 +1,21 @@
+{
+  "check_report_blake3": "717228988328462aa774f90895af9d2dc0d43b5d842297fc6e216825e36d5eaa",
+  "config_allow_external_inbox": true,
+  "config_blake3": "0fac4e9d6c4db0d44bb11544ee3b363f18f6145505b9dc30a8aa6c3f39a6a14b",
+  "config_defer_for_local_tool": false,
+  "config_max_epoch": 6,
+  "event_count": 11,
+  "invariant_violation_count": 4,
+  "issue": "NoLocalToolStaleDrop",
+  "model_blake3": "ded23da2c6e87c3e7e763e5fd6715085a4cd40aea29654050aa884389aad5fb7",
+  "sample_blake3": "87838533cf8a7f7e33180f38fdc9661d9102c0fc867c04b06444bf101877d96c",
+  "scenario": "wave-b3/cooperative-4/single-agent/vulnerable-stale-drop",
+  "schema": "trace-lab.swarm-core-decision-timing-check.v1",
+  "scope": "selected finite swarm-core timing behavior only; not full runtime qualification",
+  "source_commit": "a3aaace19cd8ddf07905d2f94cbfca87cc17c997",
+  "state_count": 12,
+  "trace_blake3": "1cda3abf1ddf2f0b9412cbdc54383c3f3f01cd137c9ab59777afb7f3afd41079",
+  "trace_mode": "speculative",
+  "trace_mode_defers_for_local_tool": false,
+  "verdict": "invalid"
+}

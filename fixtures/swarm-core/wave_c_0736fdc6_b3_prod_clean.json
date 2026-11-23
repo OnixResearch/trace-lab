@@ -1,0 +1,176 @@
+{
+  "schema": "swarm-core-decision-timing-trace-v1",
+  "source_commit": "0736fdc688bba666522b8135b129aca359d468bb",
+  "scenario": "wave-c3/b3-prod/cooperative-4/single-agent/clean",
+  "mode": "defer_local_tool",
+  "events": [
+    {
+      "kind": "ScoreStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 0,
+      "ts_ms": 12,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreStart",
+      "agent_id": "a0",
+      "task_id": "t2",
+      "epoch": 0,
+      "ts_ms": 14,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreReturn",
+      "agent_id": "a0",
+      "task_id": "t2",
+      "epoch": 0,
+      "ts_ms": 51,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "DecisionCommit",
+      "agent_id": "a0",
+      "task_id": "t2",
+      "epoch": 0,
+      "ts_ms": 52,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ToolStart",
+      "agent_id": "a0",
+      "task_id": "t2",
+      "epoch": 1,
+      "ts_ms": 53,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreReturn",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 0,
+      "ts_ms": 56,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "DecisionCommit",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 0,
+      "ts_ms": 57,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ToolStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 1,
+      "ts_ms": 58,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ToolFinish",
+      "agent_id": "a0",
+      "task_id": "t2",
+      "epoch": 2,
+      "ts_ms": 164,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreStart",
+      "agent_id": "a0",
+      "task_id": "t2",
+      "epoch": 2,
+      "ts_ms": 165,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ToolFinish",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 169,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 170,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreReturn",
+      "agent_id": "a0",
+      "task_id": "t2",
+      "epoch": 2,
+      "ts_ms": 211,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "DecisionCommit",
+      "agent_id": "a0",
+      "task_id": "t2",
+      "epoch": 2,
+      "ts_ms": 212,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreReturn",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 219,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "DecisionCommit",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 2,
+      "ts_ms": 220,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ToolStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 3,
+      "ts_ms": 221,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ToolFinish",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 4,
+      "ts_ms": 332,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreStart",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 4,
+      "ts_ms": 333,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "ScoreReturn",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 4,
+      "ts_ms": 384,
+      "mode": "defer_local_tool"
+    },
+    {
+      "kind": "DecisionCommit",
+      "agent_id": "a0",
+      "task_id": "t1",
+      "epoch": 4,
+      "ts_ms": 385,
+      "mode": "defer_local_tool"
+    }
+  ]
+}

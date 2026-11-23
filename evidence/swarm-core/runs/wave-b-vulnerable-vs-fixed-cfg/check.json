@@ -1,0 +1,50 @@
+{
+  "allow_external_inbox": true,
+  "defer_for_local_tool": true,
+  "failure": {
+    "action": "ScoreStart",
+    "check": "next",
+    "detail": "ScoreStart forbidden while toolState=ToolRunning under DeferForLocalTool=TRUE",
+    "invariant": null,
+    "state": 5,
+    "task": "a0/t1"
+  },
+  "invariant_violations": [
+    {
+      "action": null,
+      "check": "invariant",
+      "detail": "scoring decision launched while local tool was active was dropped as STALE after ToolFinish bumped epoch to 2",
+      "invariant": "NoLocalToolStaleDrop",
+      "state": 8,
+      "task": "a0/t1"
+    },
+    {
+      "action": null,
+      "check": "invariant",
+      "detail": "scoring decision launched while local tool was active was dropped as STALE after ToolFinish bumped epoch to 2",
+      "invariant": "NoLocalToolStaleDrop",
+      "state": 9,
+      "task": "a0/t1"
+    },
+    {
+      "action": null,
+      "check": "invariant",
+      "detail": "scoring decision launched while local tool was active was dropped as STALE after ToolFinish bumped epoch to 2",
+      "invariant": "NoLocalToolStaleDrop",
+      "state": 10,
+      "task": "a0/t1"
+    },
+    {
+      "action": null,
+      "check": "invariant",
+      "detail": "scoring decision launched while local tool was active was dropped as STALE after ToolFinish bumped epoch to 2",
+      "invariant": "NoLocalToolStaleDrop",
+      "state": 11,
+      "task": "a0/t1"
+    }
+  ],
+  "length": 12,
+  "max_epoch": 6,
+  "result": "invalid",
+  "schema": "trace-lab.swarm-core-decision-timing-check-report.v1"
+}

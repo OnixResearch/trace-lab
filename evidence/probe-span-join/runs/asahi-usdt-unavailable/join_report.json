@@ -1,0 +1,119 @@
+{
+  "agent_step_accounting": {
+    "failed_agent_steps": 1,
+    "matched_agent_steps": 2,
+    "total_agent_steps": 2,
+    "unmatched_agent_steps": []
+  },
+  "cross_links": [
+    "OnixResearch/trace-lab#1",
+    "OnixResearch/trace-lab#2",
+    "OnixResearch/trace-lab#3"
+  ],
+  "duplicate_id_conflicts": [],
+  "experiment_id": "probe-span-join-v1-asahi-usdt-unavailable",
+  "flags": {
+    "enable_tracing": true,
+    "enable_usdt": true
+  },
+  "host_results": [
+    {
+      "arch": "aarch64-linux",
+      "bpftrace_attaches": false,
+      "host_id": "nixos-aarch64-asahi-16k",
+      "no_root_tracing_works": true,
+      "note": "Documented negative USDT/bpftrace result on 16 KiB Asahi host; no-root tracing join remains valid.",
+      "os": "NixOS Asahi (linux-asahi, CONFIG_PAGE_SIZE_16KB)",
+      "page_size_bytes": 16384,
+      "usdt_registers_and_fires": false
+    }
+  ],
+  "join_completeness_rate": 1.0,
+  "join_correctness_passed": true,
+  "joined_steps": [
+    {
+      "failure_class": null,
+      "join_ok": true,
+      "matched_probe_ids": [],
+      "matched_span_ids": [
+        "sp-asahi-001"
+      ],
+      "run_id": "run-asahi-001",
+      "status": "ok",
+      "step_id": "step-001"
+    },
+    {
+      "failure_class": "tool_stale_drop",
+      "join_ok": true,
+      "matched_probe_ids": [],
+      "matched_span_ids": [
+        "sp-asahi-002"
+      ],
+      "run_id": "run-asahi-001",
+      "status": "failed",
+      "step_id": "step-002"
+    }
+  ],
+  "overhead": {
+    "disabled_baseline": {
+      "cpu_time_ms": 1245,
+      "max_rss_kib": 49152,
+      "wall_time_ms": 1310
+    },
+    "tracing_export_enabled": {
+      "cpu_time_ms": 1296,
+      "max_rss_kib": 52224,
+      "wall_delta_ms": 58,
+      "wall_overhead_pct": 4.4275,
+      "wall_time_ms": 1368
+    },
+    "usdt_bpftrace_enabled": null
+  },
+  "primary_issue": null,
+  "related_work_not_reused": [
+    "Aspen flux-profiler (.fxt): x86_64-linux development profiling only; not deterministic evidence and not Asahi path.",
+    "ChaosControl chaoscontrol-trace (libbpf-rs): VMM KVM tracepoint evidence, not an agent-step join.",
+    "Mantle --causal-trace (mantle-build-trace-v1): build scheduler diagnostic kept outside build evidence."
+  ],
+  "schema": "trace-lab.probe-span-join-report.v1",
+  "scope_boundary": "Default-off, no-root tracing baseline with optional elevated USDT/bpftrace path; does not alter acceptance criteria of trace-lab#1, #2, or #3, and does not move global subscribers into Animus core.",
+  "trace_sizes": {
+    "compression_algorithm": "pure-rust-lz77-window4096-v1",
+    "tracing_compressed_bytes": 524,
+    "tracing_uncompressed_bytes": 673,
+    "usdt_compressed_bytes": 0,
+    "usdt_uncompressed_bytes": 0
+  },
+  "tracing_span_conservation": {
+    "clock_skewed": 0,
+    "conservation_exact": true,
+    "dropped_span_events": 0,
+    "duplicate_conflicts": 0,
+    "matched": 2,
+    "spans_in": 2,
+    "unmatched": 0
+  },
+  "usdt_probe_conservation": {
+    "clock_skewed": 0,
+    "conservation_exact": true,
+    "duplicate_conflicts": 0,
+    "matched": 0,
+    "probes_in": 0,
+    "span_id_mismatch": 0,
+    "unmatched": 0,
+    "usdt_active": false,
+    "usdt_status": "failed_asahi_page_size"
+  },
+  "usdt_session": {
+    "elevated_privileges_used": false,
+    "note": "Asahi Linux CONFIG_PAGE_SIZE_16KB rejected 4 KiB eBPF ring buffer sizing and Oxide usdt ARM probe attach; no-root tracing export succeeded independently.",
+    "provider": "onix_trace_lab",
+    "reader_tool": "bpftrace",
+    "register_probes_called": false,
+    "status": "failed_asahi_page_size",
+    "usdt_active_in_run": false
+  },
+  "valid": true,
+  "violations": [],
+  "workload_name": "rsi-lab-swarm-decision-fixed-workload"
+}

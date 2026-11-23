@@ -1,0 +1,59 @@
+{
+  "experiment_id": "otel-store-benchmark-v1-lossless-within-cap",
+  "schema": "trace-lab.otel-genai-spans.v1",
+  "semantic_conventions_genai_rev": "open-telemetry/semantic-conventions-genai@v1.37.0-dev",
+  "spans": [
+    {
+      "attributes": {
+        "anthropic.content.truncated": false,
+        "gen_ai.agent.name": "swarm-coder",
+        "gen_ai.input.messages": "[{\"content\":\"Check bounded JSONL ingestion within 64KiB content cap.\",\"kind\":\"prompt\",\"role\":\"user\"}]",
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.output.messages": "[{\"content\":\"Payload fits cleanly under 64KiB limit with zero truncation.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": null,
+        "gen_ai.usage.input_tokens": 310,
+        "gen_ai.usage.output_tokens": 80,
+        "trace_lab.redacted": false,
+        "trace_lab.retained_custom_attributes": [
+          "rsi_lab.trial_id"
+        ],
+        "trace_lab.run_id": "otel-lossless-001",
+        "trace_lab.source_commit": "7a4090bc",
+        "trace_lab.source_kind": "rsi_lab_jsonl",
+        "trace_lab.turn_index": 0
+      },
+      "ingested": true,
+      "span_id": "otel-lossless-001-turn-000",
+      "trace_id": "otel-trace-otel-lossless-001"
+    },
+    {
+      "attributes": {
+        "anthropic.content.truncated": false,
+        "gen_ai.agent.name": "swarm-coder",
+        "gen_ai.input.messages": "[{\"content\":\"Check bounded JSONL ingestion within 64KiB content cap.\",\"kind\":\"prompt\",\"role\":\"user\"},{\"content\":\"Payload fits cleanly under 64KiB limit with zero truncation.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"Verify full trial body recoverability for trace-lab issue 1.\",\"kind\":\"prompt\",\"role\":\"user\"}]",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.output.messages": "[{\"content\":\"Full trial body preserved intact without truncation or span drop.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": null,
+        "gen_ai.usage.input_tokens": 460,
+        "gen_ai.usage.output_tokens": 90,
+        "trace_lab.redacted": false,
+        "trace_lab.retained_custom_attributes": [
+          "rsi_lab.trial_id"
+        ],
+        "trace_lab.run_id": "otel-lossless-001",
+        "trace_lab.source_commit": "7a4090bc",
+        "trace_lab.source_kind": "rsi_lab_jsonl",
+        "trace_lab.turn_index": 1
+      },
+      "ingested": true,
+      "span_id": "otel-lossless-001-turn-001",
+      "trace_id": "otel-trace-otel-lossless-001"
+    }
+  ],
+  "target_endpoint": "http://127.0.0.1:3000/api/public/otel",
+  "target_store": "langfuse_self_host"
+}

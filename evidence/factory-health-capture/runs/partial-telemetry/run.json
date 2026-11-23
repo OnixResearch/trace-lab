@@ -1,0 +1,22 @@
+{
+  "capture_enabled": true,
+  "captured_runs": 2,
+  "default_off": true,
+  "experiment_id": "factory-health-capture-v1-partial-telemetry",
+  "factory_health_blake3": "660c8833de1fa654a6c1cb6fc3278bf591706cf053fe8606f315e2fb395eb682",
+  "input_blake3": "4d5bcf10ac89af1c60fe034d4a3f0c066ca55b5b386504f0031feba9c1ab7603",
+  "input_bytes": 2190,
+  "input_source": "file",
+  "issue": null,
+  "production_capture_enabled": false,
+  "retained_bodies": 2,
+  "retained_store_blake3": "fc7d8e511692be38c21499bf928bcd0be1f4991be83c8158d728ec677fd18b12",
+  "round_trip_mismatches": 0,
+  "round_trip_verified": 2,
+  "schema": "trace-lab.factory-health-capture-run.v1",
+  "scope": "bounded opt-in local coding-agent capture and non-gating factory-health report; separate from trace-lab#1, trace-lab#3, and kiln#56/#91",
+  "summary_blake3": "43987948d37499e32285033b167703bd7452de6ec19fe41b32f812d049954f18",
+  "total_redactions": 0,
+  "unredacted_leak_count": 0,
+  "verdict": "completed"
+}

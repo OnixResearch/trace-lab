@@ -1,0 +1,151 @@
+{
+  "displayTimeUnit": "ms",
+  "otherData": {
+    "experiment_id": "perfetto-browse-compare-v1-default",
+    "format": "chrome-perfetto-trace-event-json-v1",
+    "local_only": true,
+    "not_build_or_replay_evidence": true,
+    "run_id": "run-join-001"
+  },
+  "traceEvents": [
+    {
+      "args": {
+        "name": "trace-lab-agent-4201"
+      },
+      "name": "process_name",
+      "ph": "M",
+      "pid": 4201,
+      "tid": 0
+    },
+    {
+      "args": {
+        "name": "agent-main"
+      },
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 4201,
+      "tid": 101
+    },
+    {
+      "args": {
+        "name": "decision-scorer"
+      },
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 4201,
+      "tid": 102
+    },
+    {
+      "args": {
+        "run_id": "run-join-001",
+        "span_id": "sp-000",
+        "status": "ok"
+      },
+      "cat": "swarm_core::runtime",
+      "dur": 20000,
+      "name": "session_bootstrap",
+      "ph": "X",
+      "pid": 4201,
+      "tid": 101,
+      "ts": 980000
+    },
+    {
+      "args": {
+        "parent_span_id": "sp-000",
+        "run_id": "run-join-001",
+        "span_id": "sp-001",
+        "status": "ok",
+        "step_id": "step-001"
+      },
+      "cat": "swarm_core::agent",
+      "dur": 240000,
+      "name": "load_task_context",
+      "ph": "X",
+      "pid": 4201,
+      "tid": 101,
+      "ts": 1005000
+    },
+    {
+      "args": {
+        "parent_span_id": "sp-001",
+        "run_id": "run-join-001",
+        "span_id": "sp-002",
+        "status": "ok",
+        "step_id": "step-002"
+      },
+      "cat": "swarm_core::tool",
+      "dur": 240000,
+      "name": "local_tool_start",
+      "ph": "X",
+      "pid": 4201,
+      "tid": 101,
+      "ts": 1265000
+    },
+    {
+      "args": {
+        "parent_span_id": "sp-002",
+        "run_id": "run-join-001",
+        "span_id": "sp-003",
+        "status": "ok",
+        "step_id": "step-003"
+      },
+      "cat": "swarm_core::scorer",
+      "dur": 270000,
+      "name": "score_candidate_batch",
+      "ph": "X",
+      "pid": 4201,
+      "tid": 102,
+      "ts": 1525000
+    },
+    {
+      "args": {
+        "failure_class": "tool_stale_drop",
+        "parent_span_id": "sp-002",
+        "run_id": "run-join-001",
+        "span_id": "sp-004",
+        "status": "failed",
+        "step_id": "step-004"
+      },
+      "cat": "swarm_core::decision",
+      "dur": 330000,
+      "name": "commit_decision_stale_drop",
+      "ph": "X",
+      "pid": 4201,
+      "tid": 101,
+      "ts": 1815000
+    },
+    {
+      "args": {
+        "failure_class": "tool_stale_drop",
+        "parent_span_id": "sp-002",
+        "run_id": "run-join-001",
+        "span_id": "sp-004",
+        "status": "failed",
+        "step_id": "step-004"
+      },
+      "cat": "trace_lab.failure",
+      "name": "FAILED: commit_decision_stale_drop",
+      "ph": "i",
+      "pid": 4201,
+      "s": "t",
+      "tid": 101,
+      "ts": 2145000
+    },
+    {
+      "args": {
+        "parent_span_id": "sp-000",
+        "run_id": "run-join-001",
+        "span_id": "sp-005",
+        "status": "ok",
+        "step_id": "step-005"
+      },
+      "cat": "animus::journal",
+      "dur": 230000,
+      "name": "append_session_receipt",
+      "ph": "X",
+      "pid": 4201,
+      "tid": 101,
+      "ts": 2165000
+    }
+  ]
+}

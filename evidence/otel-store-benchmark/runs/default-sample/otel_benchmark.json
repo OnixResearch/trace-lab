@@ -1,0 +1,280 @@
+{
+  "experiment_id": "otel-store-benchmark-v1-default",
+  "ingestion_and_fidelity": {
+    "animus_redacted_runs": [
+      "otel-animus-003"
+    ],
+    "drop_rate": 0.0833,
+    "dropped_fields": [
+      {
+        "field": "environment.shell_stdout",
+        "reason": "omitted by rsi-lab TRACE_FORMAT.md prior to OTel export",
+        "run_id": "otel-harbor-002",
+        "stage": "upstream_rsi_lab_trace_format"
+      },
+      {
+        "field": "teacher.prompt_and_reply",
+        "reason": "omitted by rsi-lab TRACE_FORMAT.md teacher-call logs",
+        "run_id": "otel-harbor-002",
+        "stage": "upstream_rsi_lab_trace_format"
+      },
+      {
+        "field": "ingest.raw_event_tail",
+        "reason": "truncated to backend max_event_bytes upstream",
+        "run_id": "otel-harbor-002",
+        "stage": "upstream_rsi_lab_ingest"
+      },
+      {
+        "field": "environment.shell_stdout",
+        "reason": "omitted by rsi-lab TRACE_FORMAT.md prior to OTel export",
+        "run_id": "otel-rsi-multi-001",
+        "stage": "upstream_rsi_lab_trace_format"
+      },
+      {
+        "field": "teacher.prompt_and_reply",
+        "reason": "omitted by rsi-lab TRACE_FORMAT.md teacher-call logs",
+        "run_id": "otel-rsi-multi-001",
+        "stage": "upstream_rsi_lab_trace_format"
+      },
+      {
+        "field": "rsi_lab.raw_shell_env",
+        "reason": "attribute not retained by phoenix_self_host",
+        "run_id": "otel-rsi-multi-001",
+        "stage": "self_hosted_store_ingest"
+      }
+    ],
+    "issue_1_full_trial_bodies_recoverable": false,
+    "preserved_fields": [
+      "gen_ai.operation.name",
+      "gen_ai.system",
+      "gen_ai.request.model",
+      "gen_ai.agent.name",
+      "gen_ai.tool.name",
+      "gen_ai.usage.input_tokens",
+      "gen_ai.usage.output_tokens",
+      "gen_ai.output.messages",
+      "trace_lab.run_id",
+      "trace_lab.source_kind",
+      "trace_lab.source_commit",
+      "trace_lab.turn_index",
+      "trace_lab.redacted"
+    ],
+    "spans_dropped": 1,
+    "spans_exported": 12,
+    "spans_ingested": 11,
+    "truncated_records": [
+      {
+        "anthropic_content_truncated": true,
+        "cap_bytes": 1200,
+        "field": "gen_ai.input.messages",
+        "original_bytes": 1241,
+        "retained_bytes": 1200,
+        "run_id": "otel-rsi-multi-001",
+        "turn_index": 3
+      },
+      {
+        "anthropic_content_truncated": true,
+        "cap_bytes": 1200,
+        "field": "gen_ai.input.messages",
+        "original_bytes": 1521,
+        "retained_bytes": 1200,
+        "run_id": "otel-rsi-multi-001",
+        "turn_index": 4
+      },
+      {
+        "anthropic_content_truncated": true,
+        "cap_bytes": 1200,
+        "field": "gen_ai.input.messages",
+        "original_bytes": 1863,
+        "retained_bytes": 1200,
+        "run_id": "otel-rsi-multi-001",
+        "turn_index": 5
+      },
+      {
+        "anthropic_content_truncated": true,
+        "cap_bytes": 1200,
+        "field": "gen_ai.input.messages",
+        "original_bytes": 2174,
+        "retained_bytes": 1200,
+        "run_id": "otel-rsi-multi-001",
+        "turn_index": 6
+      },
+      {
+        "anthropic_content_truncated": true,
+        "cap_bytes": 1200,
+        "field": "gen_ai.input.messages",
+        "original_bytes": 2476,
+        "retained_bytes": 1200,
+        "run_id": "otel-rsi-multi-001",
+        "turn_index": 7
+      }
+    ],
+    "truncated_records_count": 5
+  },
+  "non_gating_claims": [
+    "Anthropic, Langfuse, Arize Phoenix, Elastic, Dynatrace, and stretchcloud product descriptions are quoted strictly as their claims, not acceptance gates.",
+    "JudgmentLabs claims of 70x storage reduction, 50x less data scanned, and 25-40x faster search are unverified third-party claims and are NOT acceptance targets."
+  ],
+  "policy": {
+    "default_off": true,
+    "hosted_saas_used": false,
+    "production_capture_enabled": false
+  },
+  "primary_issue": null,
+  "schema": "trace-lab.otel-store-benchmark-report.v1",
+  "scope_boundary": "Default-off local self-hosted measurement only; does not alter trace-lab#1 or trace-lab#2 acceptance criteria or make an OTel pipeline a prerequisite.",
+  "search_benchmark": {
+    "hardware_profile": "x86_64-linux NixOS (aspen3, Linux 6.18.60)",
+    "layout_b_latency_us": {
+      "count": 4,
+      "max": 420,
+      "mean": 402.5,
+      "median": 402.5,
+      "min": 385,
+      "p95": 420
+    },
+    "local_jsonl_latency_us": {
+      "count": 4,
+      "max": 660,
+      "mean": 626.25,
+      "median": 627.5,
+      "min": 590,
+      "p95": 660
+    },
+    "queries": [
+      {
+        "hit_count_layout_a": 1,
+        "hit_count_layout_b": 1,
+        "hit_count_local_jsonl": 1,
+        "hit_set_parity": true,
+        "keyword": "stale_decision_drop",
+        "layout_a_bytes_scanned": 15982,
+        "layout_b_bytes_scanned": 3657,
+        "layout_b_latency_us": 410,
+        "local_jsonl_bytes_scanned": 4654,
+        "local_jsonl_latency_us": 640,
+        "query_id": "q-01-stale-drop",
+        "scan_ratio_a_over_b": 4.3702,
+        "self_hosted_store_latency_us": 4820
+      },
+      {
+        "hit_count_layout_a": 1,
+        "hit_count_layout_b": 1,
+        "hit_count_local_jsonl": 1,
+        "hit_set_parity": true,
+        "keyword": "schema_parse_error",
+        "layout_a_bytes_scanned": 15982,
+        "layout_b_bytes_scanned": 3657,
+        "layout_b_latency_us": 385,
+        "local_jsonl_bytes_scanned": 4654,
+        "local_jsonl_latency_us": 590,
+        "query_id": "q-02-schema-parse",
+        "scan_ratio_a_over_b": 4.3702,
+        "self_hosted_store_latency_us": 4510
+      },
+      {
+        "hit_count_layout_a": 1,
+        "hit_count_layout_b": 1,
+        "hit_count_local_jsonl": 1,
+        "hit_set_parity": true,
+        "keyword": "redaction",
+        "layout_a_bytes_scanned": 15982,
+        "layout_b_bytes_scanned": 3657,
+        "layout_b_latency_us": 395,
+        "local_jsonl_bytes_scanned": 4654,
+        "local_jsonl_latency_us": 615,
+        "query_id": "q-03-animus-redaction",
+        "scan_ratio_a_over_b": 4.3702,
+        "self_hosted_store_latency_us": 4690
+      },
+      {
+        "hit_count_layout_a": 1,
+        "hit_count_layout_b": 1,
+        "hit_count_local_jsonl": 1,
+        "hit_set_parity": true,
+        "keyword": "quorum",
+        "layout_a_bytes_scanned": 15982,
+        "layout_b_bytes_scanned": 3657,
+        "layout_b_latency_us": 420,
+        "local_jsonl_bytes_scanned": 4654,
+        "local_jsonl_latency_us": 660,
+        "query_id": "q-04-quorum",
+        "scan_ratio_a_over_b": 4.3702,
+        "self_hosted_store_latency_us": 5120
+      }
+    ],
+    "self_hosted_store_latency_us": {
+      "count": 4,
+      "max": 5120,
+      "mean": 4785.0,
+      "median": 4755.0,
+      "min": 4510,
+      "p95": 5120
+    }
+  },
+  "storage_layout_arm": {
+    "calls_checked_for_rebuild": 12,
+    "calls_rebuilt_exact": 12,
+    "compressed_ratio_a_over_b": 0.5034,
+    "compression_algorithm": "pure-rust-lz77-window4096-v1",
+    "compression_round_trip_verified": true,
+    "layout_a_total_compressed_bytes": 3034,
+    "layout_a_total_raw_bytes": 15994,
+    "layout_b_total_compressed_bytes": 6027,
+    "layout_b_total_raw_bytes": 13856,
+    "layout_b_total_refs": 92,
+    "layout_b_unique_blobs": 25,
+    "local_jsonl_total_compressed_bytes": 2534,
+    "local_jsonl_total_raw_bytes": 4666,
+    "per_run_storage": [
+      {
+        "compressed_ratio_a_over_b": 0.6578,
+        "layout_a_compressed_bytes": 567,
+        "layout_a_raw_bytes": 1061,
+        "layout_b_compressed_bytes": 862,
+        "layout_b_raw_bytes": 1480,
+        "raw_ratio_a_over_b": 0.7169,
+        "run_id": "otel-animus-003",
+        "source_kind": "animus_session_export",
+        "turn_count": 2
+      },
+      {
+        "compressed_ratio_a_over_b": 0.6884,
+        "layout_a_compressed_bytes": 654,
+        "layout_a_raw_bytes": 1168,
+        "layout_b_compressed_bytes": 950,
+        "layout_b_raw_bytes": 1547,
+        "raw_ratio_a_over_b": 0.755,
+        "run_id": "otel-harbor-002",
+        "source_kind": "rsi_lab_harbor_receipt",
+        "turn_count": 2
+      },
+      {
+        "compressed_ratio_a_over_b": 0.5686,
+        "layout_a_compressed_bytes": 2308,
+        "layout_a_raw_bytes": 13765,
+        "layout_b_compressed_bytes": 4059,
+        "layout_b_raw_bytes": 10871,
+        "raw_ratio_a_over_b": 1.2662,
+        "run_id": "otel-rsi-multi-001",
+        "source_kind": "rsi_lab_jsonl",
+        "turn_count": 8
+      }
+    ],
+    "raw_ratio_a_over_b": 1.1543,
+    "rebuild_mismatches": [],
+    "trajectory_store_spec_note": "No public JudgmentLabs TrajectoryStore spec or repository existed on 22 Nov 2026; Layout B is measured independently as a flat-file content-addressed layout."
+  },
+  "store_under_test": {
+    "endpoint": "http://127.0.0.1:6006/v1/traces",
+    "hardware_profile": "x86_64-linux NixOS (aspen3, Linux 6.18.60)",
+    "native_layout_b_supported": false,
+    "semantic_conventions_genai_rev": "open-telemetry/semantic-conventions-genai@v1.37.0-dev",
+    "store_content_cap_bytes": 1200,
+    "store_version_pin": "arize-phoenix-self-host@v8.12.0",
+    "target_store": "phoenix_self_host",
+    "transport": "otlp_http_or_grpc (/v1/traces)"
+  },
+  "valid": true,
+  "violations": []
+}

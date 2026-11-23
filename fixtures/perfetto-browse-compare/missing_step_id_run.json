@@ -1,0 +1,72 @@
+{
+  "schema": "trace-lab.perfetto-browse-compare-bundle.v1",
+  "experiment_id": "perfetto-browse-compare-v1-missing-step-id",
+  "run_id": "run-missing-step-002",
+  "known_failed_step_id": "step-004",
+  "default_off": true,
+  "production_capture_enabled": false,
+  "hosted_upload_required": false,
+  "root_required": false,
+  "uses_flux_profiler": false,
+  "uses_intel_pt": false,
+  "local_viewer": "local Perfetto UI / nixpkgs perfetto trace_processor (Chrome Trace Event JSON v1)",
+  "phoenix_setup_ref": "arize-phoenix-self-host@v8.12.0 at http://127.0.0.1:6006/v1/traces (reused from trace-lab#3)",
+  "dreamcoder_column_status": "not comparable without running the binary",
+  "host_results": [
+    {
+      "host_id": "nixos-x86_64-aspen3",
+      "arch": "x86_64-linux",
+      "os": "NixOS (Linux 6.18.60)",
+      "local_export_works": true,
+      "trace_processor_checked": false,
+      "note": "Diagnostic run demonstrating that when a failed span omits step_id, the Perfetto check truthfully records failed_step_locatable_in_perfetto = false."
+    }
+  ],
+  "spans": [
+    {
+      "span_id": "sp-m-001",
+      "parent_span_id": null,
+      "run_id": "run-missing-step-002",
+      "step_id": null,
+      "pid": 4301,
+      "tid": 101,
+      "thread_name": "agent-main",
+      "cat": "swarm_core::decision",
+      "name": "commit_decision_stale_drop",
+      "start_us": 1000000,
+      "dur_us": 120000,
+      "status": "failed",
+      "failure_class": "tool_stale_drop"
+    }
+  ],
+  "view_measurements": {
+    "perfetto_local": {
+      "time_to_open_ms": 170,
+      "triage_time_ms": 1400,
+      "visible_fields_count": 7,
+      "total_agent_fields_count": 12,
+      "qualitative_easy": "Failure marker visible on timeline.",
+      "qualitative_missing": "Shared step_id was omitted on the tracing span, so reviewer cannot locate step-004 by id."
+    },
+    "phoenix_self_host": {
+      "time_to_open_ms": 1420,
+      "triage_time_ms": 1800,
+      "on_disk_bytes": 4200,
+      "failed_step_findable_by_shared_id": false,
+      "visible_fields_count": 10,
+      "total_agent_fields_count": 12,
+      "qualitative_easy": "Run-level trace searchable.",
+      "qualitative_missing": "Shared step_id also absent from span attributes."
+    },
+    "cli_raw_jsonl": {
+      "time_to_open_ms": 12,
+      "triage_time_ms": 420,
+      "on_disk_bytes": 1950,
+      "failed_step_findable_by_shared_id": true,
+      "visible_fields_count": 12,
+      "total_agent_fields_count": 12,
+      "qualitative_easy": "Agent JSONL still retains step-004 directly.",
+      "qualitative_missing": "No timeline view."
+    }
+  }
+}

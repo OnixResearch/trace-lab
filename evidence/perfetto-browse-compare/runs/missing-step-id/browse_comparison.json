@@ -1,0 +1,84 @@
+{
+  "browse_comparison": {
+    "cli_raw_jsonl": {
+      "completeness_score": 1.0,
+      "failed_step_findable_by_shared_id": true,
+      "on_disk_bytes": 1950,
+      "qualitative_easy": "Agent JSONL still retains step-004 directly.",
+      "qualitative_missing": "No timeline view.",
+      "requires_network_or_cloud": false,
+      "time_to_open_ms": 12,
+      "triage_time_ms": 420
+    },
+    "dreamcoder_optional_column": {
+      "account_created": false,
+      "eula_accepted": false,
+      "note": "Closed-source proprietary EULA v1.1; not required to close trace-lab#5.",
+      "status": "not comparable without running the binary"
+    },
+    "perfetto_local": {
+      "completeness_score": 0.5833,
+      "failed_step_findable_by_shared_id": false,
+      "on_disk_bytes": 1320,
+      "qualitative_easy": "Failure marker visible on timeline.",
+      "qualitative_missing": "Shared step_id was omitted on the tracing span, so reviewer cannot locate step-004 by id.",
+      "requires_network_or_cloud": false,
+      "time_to_open_ms": 170,
+      "triage_time_ms": 1400
+    },
+    "phoenix_self_host": {
+      "completeness_score": 0.8333,
+      "failed_step_findable_by_shared_id": false,
+      "on_disk_bytes": 4200,
+      "qualitative_easy": "Run-level trace searchable.",
+      "qualitative_missing": "Shared step_id also absent from span attributes.",
+      "requires_network_or_cloud": false,
+      "time_to_open_ms": 1420,
+      "triage_time_ms": 1800
+    },
+    "size_ratio_perfetto_vs_jsonl": 0.6769,
+    "size_ratio_perfetto_vs_phoenix": 0.3143
+  },
+  "experiment_id": "perfetto-browse-compare-v1-missing-step-id",
+  "host_results": [
+    {
+      "arch": "x86_64-linux",
+      "host_id": "nixos-x86_64-aspen3",
+      "local_export_works": true,
+      "note": "Diagnostic run demonstrating that when a failed span omits step_id, the Perfetto check truthfully records failed_step_locatable_in_perfetto = false.",
+      "os": "NixOS (Linux 6.18.60)",
+      "trace_processor_checked": false
+    }
+  ],
+  "known_failed_step_id": "step-004",
+  "perfetto_export": {
+    "compressed_bytes": 735,
+    "compression_algorithm": "pure-rust-lz77-window4096-v1",
+    "compression_verified": true,
+    "exported_event_count": 4,
+    "exported_span_count": 1,
+    "failed_step_locatable_in_perfetto": false,
+    "matching_perfetto_events": [],
+    "on_disk_bytes": 1320,
+    "spans_with_step_id": 0,
+    "trace_event_schema_valid": true
+  },
+  "primary_issue": null,
+  "protocol": {
+    "artifact_format": "chrome-perfetto-trace-event-json-v1 (trace.perfetto.json)",
+    "default_off": true,
+    "exporter_enabled": true,
+    "hosted_upload_required": false,
+    "local_viewer": "local Perfetto UI / nixpkgs perfetto trace_processor (Chrome Trace Event JSON v1)",
+    "phoenix_setup_ref": "arize-phoenix-self-host@v8.12.0 at http://127.0.0.1:6006/v1/traces (reused from trace-lab#3)",
+    "production_capture_enabled": false,
+    "root_required": false,
+    "uses_flux_profiler": false,
+    "uses_intel_pt": false
+  },
+  "run_id": "run-missing-step-002",
+  "schema": "trace-lab.perfetto-browse-comparison.v1",
+  "scope_boundary": "This comparison does NOT change the acceptance criteria of trace-lab#3 or trace-lab#4. A local Perfetto/.pftrace artifact is NOT a substitute for trace-lab#3's store, large-body, or search-latency measurements, and is NOT build evidence, replay evidence, or a deterministic execution record.",
+  "valid": true,
+  "violations": []
+}

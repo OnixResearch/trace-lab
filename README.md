@@ -66,3 +66,47 @@ cargo build --locked
 ```
 
 Each run creates a fresh `0o700` directory and writes deterministic `run.json`, `cohort_comparison.json`, `search_index.json`, and `summary.md` with exact full denominators (including `completed_parsed`, `unparsed`, `timed_out`, `errored`, and `skipped` rows) and explicitly separated `format_validity_rate`, `independent_check_pass_rate`, optional non-gating `model_judge_accept_rate`, `generation_time_ms` (`median`/`mean`/`p95`), and `repeated_failure_rate` on previously-seen training failure classes. Exit `0` is `completed` (including neutral `no_improvement` or `regressed` findings), `1` is `invalid` (cross-split leakage quarantined, budget mismatch/overrun, eval-suite mismatch, or policy violation), `2` is invocation/IO/digest error, and `3` is `input-unsupported` (malformed JSON, duplicate JSON keys, path leak, or contradictory outcome state). Retained runs live under [`evidence/failed-trace-cohort/verification.md`](evidence/failed-trace-cohort/verification.md).
+
+## Default-off coding-agent capture & factory health report (`#2`)
+
+Opt-in, default-off capture of admitted `rsi-lab` JSONL traces, Harbor receipts, and `animus` session-journal exports (excluding closed-source DreamCoder and unreviewed Songe/`skill-distill` formats), with deterministic `/home/`, secret, and PII redaction, lossless canonical round-trip verification, searchable local retention (`retained_store.json`), capture overhead accounting, and non-gating factory-health metrics (`factory_health.json`) explicitly listing runs lacking data per metric:
+
+```sh
+./target/debug/trace-lab factory-health-capture [--enable-capture] \
+  [--input fixtures/factory-health-capture/default_runs.json] --out "$new_output_directory"
+```
+
+Omitting `--enable-capture` writes a `capture-disabled` receipt (`exit 0`, zero runs captured). Retained runs live under [`evidence/factory-health-capture/verification.md`](evidence/factory-health-capture/verification.md).
+
+## Self-hosted OpenTelemetry GenAI store & Layout A/B benchmark (`#3`)
+
+Default-off, zero-SaaS measurement of self-hosted OpenTelemetry GenAI stores (`phoenix_self_host` / `langfuse_self_host` on local loopback only) pinned to `open-telemetry/semantic-conventions-genai@v1.37.0-dev`, auditing field-by-field fidelity, content-cap truncation (`anthropic.content.truncated` and `trace-lab#1` body recoverability), exact span drops, and the Layout A (full context per call) vs Layout B (message-once BLAKE3 content-addressed) storage and keyword-scan arm with byte-for-byte input rebuild verification:
+
+```sh
+./target/debug/trace-lab otel-store-benchmark \
+  [--input fixtures/otel-store-benchmark/default_sample.json] --out "$new_output_directory"
+```
+
+Retained runs live under [`evidence/otel-store-benchmark/verification.md`](evidence/otel-store-benchmark/verification.md).
+
+## Tracing span & optional USDT probe join (`#4`)
+
+Default-off, no-root Rust `tracing` span joiner plus optional elevated Oxide `usdt`/`bpftrace` probe joiner over shared `(run_id, step_id)` agent records with `realtime_ns`/`monotonic_ns` clock-domain alignment, exact span/probe conservation accounting, strict failed-step join verification, overhead/size accounting, and NixOS/Asahi platform observations:
+
+```sh
+./target/debug/trace-lab probe-span-join [--enable-tracing] [--enable-usdt] \
+  [--input fixtures/probe-span-join/default_join.json] --out "$new_output_directory"
+```
+
+Omitting `--enable-tracing` and `--enable-usdt` writes `capture-disabled` (`exit 0`). Optional USDT failures (such as Asahi 16 KiB page-size limits) keep the no-root tracing join valid when documented. Retained runs live under [`evidence/probe-span-join/verification.md`](evidence/probe-span-join/verification.md).
+
+## Local Perfetto browse view export & comparison (`#5`)
+
+Default-off local Perfetto-readable Chrome Trace Event JSON exporter (`trace.perfetto.json`) carrying shared `run_id` and optional `step_id`, paired with a local browse-surface comparison against self-hosted Phoenix (`#3`) and CLI/raw JSONL (with zero network/cloud upload, zero `flux-profiler`/Intel-PT dependency, and an optional DreamCoder column marked `"not comparable without running the binary"`):
+
+```sh
+./target/debug/trace-lab perfetto-browse-compare [--enable-export] \
+  [--input fixtures/perfetto-browse-compare/default_run.json] --out "$new_output_directory"
+```
+
+Omitting `--enable-export` writes `export-disabled` (`exit 0`). Retained runs live under [`evidence/perfetto-browse-compare/verification.md`](evidence/perfetto-browse-compare/verification.md).

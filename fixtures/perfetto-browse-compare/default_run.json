@@ -1,0 +1,155 @@
+{
+  "schema": "trace-lab.perfetto-browse-compare-bundle.v1",
+  "experiment_id": "perfetto-browse-compare-v1-default",
+  "run_id": "run-join-001",
+  "known_failed_step_id": "step-004",
+  "default_off": true,
+  "production_capture_enabled": false,
+  "hosted_upload_required": false,
+  "root_required": false,
+  "uses_flux_profiler": false,
+  "uses_intel_pt": false,
+  "local_viewer": "local Perfetto UI / nixpkgs perfetto trace_processor (Chrome Trace Event JSON v1)",
+  "phoenix_setup_ref": "arize-phoenix-self-host@v8.12.0 at http://127.0.0.1:6006/v1/traces (reused from trace-lab#3)",
+  "dreamcoder_column_status": "not comparable without running the binary",
+  "host_results": [
+    {
+      "host_id": "nixos-x86_64-aspen3",
+      "arch": "x86_64-linux",
+      "os": "NixOS (Linux 6.18.60)",
+      "local_export_works": true,
+      "trace_processor_checked": false,
+      "note": "Deterministic Perfetto-readable Chrome Trace Event JSON emitted locally with zero privileges and zero flux-profiler/Intel-PT dependency; trace_processor binary not pre-installed in default PATH on aspen3, validated via deterministic schema/query parser."
+    },
+    {
+      "host_id": "nixos-aarch64-asahi-documented",
+      "arch": "aarch64-linux",
+      "os": "NixOS Asahi (linux-asahi, CONFIG_PAGE_SIZE_16KB)",
+      "local_export_works": true,
+      "trace_processor_checked": false,
+      "note": "Pure-Rust JSON trace export is architecture-independent (no x86_64 flux-profiler or Intel PT); live Asahi UI open not executed on this x86_64 host and documented transparently."
+    }
+  ],
+  "spans": [
+    {
+      "span_id": "sp-000",
+      "parent_span_id": null,
+      "run_id": "run-join-001",
+      "step_id": null,
+      "pid": 4201,
+      "tid": 101,
+      "thread_name": "agent-main",
+      "cat": "swarm_core::runtime",
+      "name": "session_bootstrap",
+      "start_us": 980000,
+      "dur_us": 20000,
+      "status": "ok",
+      "failure_class": null
+    },
+    {
+      "span_id": "sp-001",
+      "parent_span_id": "sp-000",
+      "run_id": "run-join-001",
+      "step_id": "step-001",
+      "pid": 4201,
+      "tid": 101,
+      "thread_name": "agent-main",
+      "cat": "swarm_core::agent",
+      "name": "load_task_context",
+      "start_us": 1005000,
+      "dur_us": 240000,
+      "status": "ok",
+      "failure_class": null
+    },
+    {
+      "span_id": "sp-002",
+      "parent_span_id": "sp-001",
+      "run_id": "run-join-001",
+      "step_id": "step-002",
+      "pid": 4201,
+      "tid": 101,
+      "thread_name": "agent-main",
+      "cat": "swarm_core::tool",
+      "name": "local_tool_start",
+      "start_us": 1265000,
+      "dur_us": 240000,
+      "status": "ok",
+      "failure_class": null
+    },
+    {
+      "span_id": "sp-003",
+      "parent_span_id": "sp-002",
+      "run_id": "run-join-001",
+      "step_id": "step-003",
+      "pid": 4201,
+      "tid": 102,
+      "thread_name": "decision-scorer",
+      "cat": "swarm_core::scorer",
+      "name": "score_candidate_batch",
+      "start_us": 1525000,
+      "dur_us": 270000,
+      "status": "ok",
+      "failure_class": null
+    },
+    {
+      "span_id": "sp-004",
+      "parent_span_id": "sp-002",
+      "run_id": "run-join-001",
+      "step_id": "step-004",
+      "pid": 4201,
+      "tid": 101,
+      "thread_name": "agent-main",
+      "cat": "swarm_core::decision",
+      "name": "commit_decision_stale_drop",
+      "start_us": 1815000,
+      "dur_us": 330000,
+      "status": "failed",
+      "failure_class": "tool_stale_drop"
+    },
+    {
+      "span_id": "sp-005",
+      "parent_span_id": "sp-000",
+      "run_id": "run-join-001",
+      "step_id": "step-005",
+      "pid": 4201,
+      "tid": 101,
+      "thread_name": "agent-main",
+      "cat": "animus::journal",
+      "name": "append_session_receipt",
+      "start_us": 2165000,
+      "dur_us": 230000,
+      "status": "ok",
+      "failure_class": null
+    }
+  ],
+  "view_measurements": {
+    "perfetto_local": {
+      "time_to_open_ms": 180,
+      "triage_time_ms": 620,
+      "visible_fields_count": 8,
+      "total_agent_fields_count": 12,
+      "qualitative_easy": "Instant timeline concurrency view across threads (agent-main vs decision-scorer), span nesting, and instant failure marker on step-004 with zero server startup.",
+      "qualitative_missing": "Lacks full LLM prompt/reply text inspection, cross-run keyword search, and token-cost aggregation; not a substitute for trace-lab#3's store."
+    },
+    "phoenix_self_host": {
+      "time_to_open_ms": 1450,
+      "triage_time_ms": 910,
+      "on_disk_bytes": 18420,
+      "failed_step_findable_by_shared_id": true,
+      "visible_fields_count": 11,
+      "total_agent_fields_count": 12,
+      "qualitative_easy": "Inspects GenAI prompt/response spans, token usage, and cross-run filtering by trace_lab.run_id and step_id.",
+      "qualitative_missing": "Requires standing up local collector/server process; weaker thread-level concurrency timeline than Perfetto and truncates payloads above store cap."
+    },
+    "cli_raw_jsonl": {
+      "time_to_open_ms": 15,
+      "triage_time_ms": 480,
+      "on_disk_bytes": 5120,
+      "failed_step_findable_by_shared_id": true,
+      "visible_fields_count": 12,
+      "total_agent_fields_count": 12,
+      "qualitative_easy": "Zero setup, instant grep/jq lookup by shared run_id/step_id, preserves full verbatim trial bodies and exact byte digests.",
+      "qualitative_missing": "No visual timeline or multi-thread overlap view for diagnosing timing jitter races."
+    }
+  }
+}

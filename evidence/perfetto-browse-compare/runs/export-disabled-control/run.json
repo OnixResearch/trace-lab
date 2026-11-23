@@ -1,0 +1,9 @@
+{
+  "default_off": true,
+  "exporter_enabled": false,
+  "hosted_upload_required": false,
+  "issue": null,
+  "schema": "trace-lab.perfetto-browse-compare-run.v1",
+  "scope": "default-off local Perfetto trace exporter and browse-surface comparison; pass --enable-export to run",
+  "verdict": "export-disabled"
+}

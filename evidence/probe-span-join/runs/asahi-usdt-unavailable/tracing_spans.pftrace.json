@@ -1,0 +1,41 @@
+{
+  "displayTimeUnit": "ms",
+  "otherData": {
+    "default_off": true,
+    "experiment_id": "probe-span-join-v1-asahi-usdt-unavailable",
+    "format": "perfetto-chrome-trace-event-v1",
+    "workload_name": "rsi-lab-swarm-decision-fixed-workload"
+  },
+  "traceEvents": [
+    {
+      "args": {
+        "parent_span_id": null,
+        "run_id": "run-asahi-001",
+        "span_id": "sp-asahi-001",
+        "step_id": "step-001"
+      },
+      "cat": "swarm_core::agent",
+      "dur": 290000,
+      "name": "load_task_context",
+      "ph": "X",
+      "pid": 1,
+      "tid": 201,
+      "ts": 1005000
+    },
+    {
+      "args": {
+        "parent_span_id": "sp-asahi-001",
+        "run_id": "run-asahi-001",
+        "span_id": "sp-asahi-002",
+        "step_id": "step-002"
+      },
+      "cat": "swarm_core::decision",
+      "dur": 360000,
+      "name": "commit_decision_stale_drop",
+      "ph": "X",
+      "pid": 1,
+      "tid": 201,
+      "ts": 1315000
+    }
+  ]
+}

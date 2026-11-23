@@ -1,0 +1,248 @@
+{
+  "schema": "trace-lab.otel-store-benchmark-bundle.v1",
+  "experiment_id": "otel-store-benchmark-v1-default",
+  "default_off": true,
+  "production_capture_enabled": false,
+  "hosted_saas_used": false,
+  "target_store": "phoenix_self_host",
+  "target_endpoint": "http://127.0.0.1:6006/v1/traces",
+  "store_version_pin": "arize-phoenix-self-host@v8.12.0",
+  "semantic_conventions_genai_rev": "open-telemetry/semantic-conventions-genai@v1.37.0-dev",
+  "hardware_profile": "x86_64-linux NixOS (aspen3, Linux 6.18.60)",
+  "store_content_cap_bytes": 1200,
+  "store_supports_native_layout_b": false,
+  "store_dropped_attributes": ["rsi_lab.raw_shell_env"],
+  "pinned_commits": {
+    "rsi_lab": "7a4090bc",
+    "animus": "365b0ee6",
+    "trace_lab": "880bcdb1"
+  },
+  "runs": [
+    {
+      "run_id": "otel-rsi-multi-001",
+      "source_kind": "rsi_lab_jsonl",
+      "source_commit": "7a4090bc",
+      "agent_name": "swarm-coder",
+      "upstream_shell_stdout_omitted": true,
+      "upstream_teacher_text_omitted": true,
+      "upstream_ingest_truncated": false,
+      "animus_default_redaction": false,
+      "custom_attributes": ["rsi_lab.trial_id", "rsi_lab.raw_shell_env"],
+      "turns": [
+        {
+          "turn_index": 0,
+          "operation": "invoke_agent",
+          "model": "local-coder-32b",
+          "tool_name": null,
+          "input_tokens": 420,
+          "output_tokens": 110,
+          "new_messages": [
+            {"role": "system", "kind": "prompt", "content": "Diagnose quorum linearizable read guard failure and verify state transitions without speculative scoring."},
+            {"role": "user", "kind": "prompt", "content": "Inspect leader checkpoint and read_retry transition ordering in trace-lab."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Reading mapping.rs to inspect leader-checkpoint and read-retry ordering invariants."},
+          "dropped_by_best_effort_exporter": false
+        },
+        {
+          "turn_index": 1,
+          "operation": "execute_tool",
+          "model": "local-coder-32b",
+          "tool_name": "read_file",
+          "input_tokens": 680,
+          "output_tokens": 135,
+          "new_messages": [
+            {"role": "tool", "kind": "tool_result", "content": "mapping.rs: earlier-write-ack supplies priorAcknowledged; read-started requires observed pending-read fields and single voter acknowledger."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Verified read-started requires distinct request ref; checking quorum-read-current acknowledger union."},
+          "dropped_by_best_effort_exporter": false
+        },
+        {
+          "turn_index": 2,
+          "operation": "execute_tool",
+          "model": "local-coder-32b",
+          "tool_name": "run_checker",
+          "input_tokens": 940,
+          "output_tokens": 150,
+          "new_messages": [
+            {"role": "tool", "kind": "tool_result", "content": "checker result: ReadComplete verified distinct acknowledgers {A, B}; stale_decision_drop guard active on local tool boundary."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "All quorum transitions align; running deterministic digest comparison across two fresh 0o700 runs."},
+          "dropped_by_best_effort_exporter": false
+        },
+        {
+          "turn_index": 3,
+          "operation": "chat",
+          "model": "local-coder-32b",
+          "tool_name": null,
+          "input_tokens": 1220,
+          "output_tokens": 165,
+          "new_messages": [
+            {"role": "tool", "kind": "tool_result", "content": "cmp run1/run.json run2/run.json -> byte-identical; blake3 verified; zero /home path leaks detected."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Completed verification of quorum read window with exact conservation and deterministic byte-identical output."},
+          "dropped_by_best_effort_exporter": false
+        },
+        {
+          "turn_index": 4,
+          "operation": "chat",
+          "model": "local-coder-32b",
+          "tool_name": null,
+          "input_tokens": 1510,
+          "output_tokens": 140,
+          "new_messages": [
+            {"role": "user", "kind": "prompt", "content": "Summarize all verified invariants and emit final structured receipt."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Receipt ready: NoLocalToolStaleDrop and quorum read-index window invariants hold with zero violations."},
+          "dropped_by_best_effort_exporter": false
+        },
+        {
+          "turn_index": 5,
+          "operation": "execute_tool",
+          "model": "local-coder-32b",
+          "tool_name": "cargo_clippy",
+          "input_tokens": 1820,
+          "output_tokens": 155,
+          "new_messages": [
+            {"role": "tool", "kind": "tool_result", "content": "cargo clippy --all-targets --offline --locked -- -D warnings completed cleanly with zero lint findings across all trace-lab modules."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Clippy clean; verifying cairn specification status and strict duplicate-key rejection suite."},
+          "dropped_by_best_effort_exporter": false
+        },
+        {
+          "turn_index": 6,
+          "operation": "execute_tool",
+          "model": "local-coder-32b",
+          "tool_name": "cairn_status",
+          "input_tokens": 2140,
+          "output_tokens": 145,
+          "new_messages": [
+            {"role": "tool", "kind": "tool_result", "content": "cairn status: resolution valid=true; all capability specs registered under .cairn/specs/ with zero diagnostics."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Cairn status valid; checking byte-for-byte determinism and 0o700 directory permissions on retained evidence."},
+          "dropped_by_best_effort_exporter": false
+        },
+        {
+          "turn_index": 7,
+          "operation": "chat",
+          "model": "local-coder-32b",
+          "tool_name": null,
+          "input_tokens": 2480,
+          "output_tokens": 160,
+          "new_messages": [
+            {"role": "user", "kind": "prompt", "content": "Confirm offline lockfile integrity and zero cloud/SaaS dependencies in final audit summary."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Confirmed Cargo.toml and Cargo.lock untouched, offline build green, zero cloud dependencies, and full byte-identical verification complete."},
+          "dropped_by_best_effort_exporter": false
+        }
+      ]
+    },
+    {
+      "run_id": "otel-harbor-002",
+      "source_kind": "rsi_lab_harbor_receipt",
+      "source_commit": "7a4090bc",
+      "agent_name": "harbor-repair",
+      "upstream_shell_stdout_omitted": true,
+      "upstream_teacher_text_omitted": true,
+      "upstream_ingest_truncated": true,
+      "animus_default_redaction": false,
+      "custom_attributes": ["rsi_lab.harbor_receipt_id"],
+      "turns": [
+        {
+          "turn_index": 0,
+          "operation": "invoke_workflow",
+          "model": "local-coder-32b",
+          "tool_name": null,
+          "input_tokens": 510,
+          "output_tokens": 125,
+          "new_messages": [
+            {"role": "user", "kind": "prompt", "content": "Repair schema_parse_error in Harbor cohort evaluator without altering split isolation."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Found unclosed brace in assistant JSON output; enforcing strict RFC-8259 duplicate-key scanner."},
+          "dropped_by_best_effort_exporter": false
+        },
+        {
+          "turn_index": 1,
+          "operation": "execute_tool",
+          "model": "local-coder-32b",
+          "tool_name": "cargo_test",
+          "input_tokens": 790,
+          "output_tokens": 130,
+          "new_messages": [
+            {"role": "tool", "kind": "tool_result", "content": "cargo test --offline --locked passed; split_leakage quarantined and rejected with exit 1."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Harbor repair verified cleanly under matched budget."},
+          "dropped_by_best_effort_exporter": false
+        }
+      ]
+    },
+    {
+      "run_id": "otel-animus-003",
+      "source_kind": "animus_session_export",
+      "source_commit": "365b0ee6",
+      "agent_name": "animus-journal",
+      "upstream_shell_stdout_omitted": false,
+      "upstream_teacher_text_omitted": false,
+      "upstream_ingest_truncated": false,
+      "animus_default_redaction": true,
+      "custom_attributes": ["animus.session_snapshot_id"],
+      "turns": [
+        {
+          "turn_index": 0,
+          "operation": "create_agent",
+          "model": "local-coder-32b",
+          "tool_name": null,
+          "input_tokens": 390,
+          "output_tokens": 95,
+          "new_messages": [
+            {"role": "user", "kind": "prompt", "content": "Export admitted session journal snapshot [REDACTED] for local OTLP comparison."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Session snapshot exported with default Animus redaction intact."},
+          "dropped_by_best_effort_exporter": false
+        },
+        {
+          "turn_index": 1,
+          "operation": "chat",
+          "model": "local-coder-32b",
+          "tool_name": null,
+          "input_tokens": 610,
+          "output_tokens": 105,
+          "new_messages": [
+            {"role": "user", "kind": "prompt", "content": "Confirm best-effort delivery accounting when an exporter drops a span."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Recorded explicit span drop telemetry without silent repair."},
+          "dropped_by_best_effort_exporter": true
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "q-01-stale-drop",
+      "keyword": "stale_decision_drop",
+      "self_hosted_store_latency_us": 4820,
+      "local_jsonl_latency_us": 640,
+      "layout_b_latency_us": 410
+    },
+    {
+      "query_id": "q-02-schema-parse",
+      "keyword": "schema_parse_error",
+      "self_hosted_store_latency_us": 4510,
+      "local_jsonl_latency_us": 590,
+      "layout_b_latency_us": 385
+    },
+    {
+      "query_id": "q-03-animus-redaction",
+      "keyword": "redaction",
+      "self_hosted_store_latency_us": 4690,
+      "local_jsonl_latency_us": 615,
+      "layout_b_latency_us": 395
+    },
+    {
+      "query_id": "q-04-quorum",
+      "keyword": "quorum",
+      "self_hosted_store_latency_us": 5120,
+      "local_jsonl_latency_us": 660,
+      "layout_b_latency_us": 420
+    }
+  ]
+}

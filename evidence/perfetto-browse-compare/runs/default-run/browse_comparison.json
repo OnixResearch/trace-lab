@@ -1,0 +1,94 @@
+{
+  "browse_comparison": {
+    "cli_raw_jsonl": {
+      "completeness_score": 1.0,
+      "failed_step_findable_by_shared_id": true,
+      "on_disk_bytes": 5120,
+      "qualitative_easy": "Zero setup, instant grep/jq lookup by shared run_id/step_id, preserves full verbatim trial bodies and exact byte digests.",
+      "qualitative_missing": "No visual timeline or multi-thread overlap view for diagnosing timing jitter races.",
+      "requires_network_or_cloud": false,
+      "time_to_open_ms": 15,
+      "triage_time_ms": 480
+    },
+    "dreamcoder_optional_column": {
+      "account_created": false,
+      "eula_accepted": false,
+      "note": "Closed-source proprietary EULA v1.1; not required to close trace-lab#5.",
+      "status": "not comparable without running the binary"
+    },
+    "perfetto_local": {
+      "completeness_score": 0.6667,
+      "failed_step_findable_by_shared_id": true,
+      "on_disk_bytes": 3286,
+      "qualitative_easy": "Instant timeline concurrency view across threads (agent-main vs decision-scorer), span nesting, and instant failure marker on step-004 with zero server startup.",
+      "qualitative_missing": "Lacks full LLM prompt/reply text inspection, cross-run keyword search, and token-cost aggregation; not a substitute for trace-lab#3's store.",
+      "requires_network_or_cloud": false,
+      "time_to_open_ms": 180,
+      "triage_time_ms": 620
+    },
+    "phoenix_self_host": {
+      "completeness_score": 0.9167,
+      "failed_step_findable_by_shared_id": true,
+      "on_disk_bytes": 18420,
+      "qualitative_easy": "Inspects GenAI prompt/response spans, token usage, and cross-run filtering by trace_lab.run_id and step_id.",
+      "qualitative_missing": "Requires standing up local collector/server process; weaker thread-level concurrency timeline than Perfetto and truncates payloads above store cap.",
+      "requires_network_or_cloud": false,
+      "time_to_open_ms": 1450,
+      "triage_time_ms": 910
+    },
+    "size_ratio_perfetto_vs_jsonl": 0.6418,
+    "size_ratio_perfetto_vs_phoenix": 0.1784
+  },
+  "experiment_id": "perfetto-browse-compare-v1-default",
+  "host_results": [
+    {
+      "arch": "x86_64-linux",
+      "host_id": "nixos-x86_64-aspen3",
+      "local_export_works": true,
+      "note": "Deterministic Perfetto-readable Chrome Trace Event JSON emitted locally with zero privileges and zero flux-profiler/Intel-PT dependency; trace_processor binary not pre-installed in default PATH on aspen3, validated via deterministic schema/query parser.",
+      "os": "NixOS (Linux 6.18.60)",
+      "trace_processor_checked": false
+    },
+    {
+      "arch": "aarch64-linux",
+      "host_id": "nixos-aarch64-asahi-documented",
+      "local_export_works": true,
+      "note": "Pure-Rust JSON trace export is architecture-independent (no x86_64 flux-profiler or Intel PT); live Asahi UI open not executed on this x86_64 host and documented transparently.",
+      "os": "NixOS Asahi (linux-asahi, CONFIG_PAGE_SIZE_16KB)",
+      "trace_processor_checked": false
+    }
+  ],
+  "known_failed_step_id": "step-004",
+  "perfetto_export": {
+    "compressed_bytes": 1126,
+    "compression_algorithm": "pure-rust-lz77-window4096-v1",
+    "compression_verified": true,
+    "exported_event_count": 10,
+    "exported_span_count": 6,
+    "failed_step_locatable_in_perfetto": true,
+    "matching_perfetto_events": [
+      "commit_decision_stale_drop"
+    ],
+    "on_disk_bytes": 3286,
+    "spans_with_step_id": 5,
+    "trace_event_schema_valid": true
+  },
+  "primary_issue": null,
+  "protocol": {
+    "artifact_format": "chrome-perfetto-trace-event-json-v1 (trace.perfetto.json)",
+    "default_off": true,
+    "exporter_enabled": true,
+    "hosted_upload_required": false,
+    "local_viewer": "local Perfetto UI / nixpkgs perfetto trace_processor (Chrome Trace Event JSON v1)",
+    "phoenix_setup_ref": "arize-phoenix-self-host@v8.12.0 at http://127.0.0.1:6006/v1/traces (reused from trace-lab#3)",
+    "production_capture_enabled": false,
+    "root_required": false,
+    "uses_flux_profiler": false,
+    "uses_intel_pt": false
+  },
+  "run_id": "run-join-001",
+  "schema": "trace-lab.perfetto-browse-comparison.v1",
+  "scope_boundary": "This comparison does NOT change the acceptance criteria of trace-lab#3 or trace-lab#4. A local Perfetto/.pftrace artifact is NOT a substitute for trace-lab#3's store, large-body, or search-latency measurements, and is NOT build evidence, replay evidence, or a deterministic execution record.",
+  "valid": true,
+  "violations": []
+}

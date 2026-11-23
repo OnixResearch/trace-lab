@@ -1,0 +1,238 @@
+{
+  "schema": "trace-lab.probe-span-join-bundle.v1",
+  "experiment_id": "probe-span-join-v1-default",
+  "workload_name": "rsi-lab-swarm-decision-fixed-workload",
+  "default_off": true,
+  "production_capture_enabled": false,
+  "root_required_for_default": false,
+  "realtime_to_monotonic_offset_ns": -1763800000000000000,
+  "max_allowed_clock_skew_ns": 5000000,
+  "overhead": {
+    "disabled_baseline": {
+      "wall_time_ms": 1240,
+      "cpu_time_ms": 1180,
+      "max_rss_kib": 46200
+    },
+    "tracing_export_enabled": {
+      "wall_time_ms": 1295,
+      "cpu_time_ms": 1228,
+      "max_rss_kib": 48900
+    },
+    "usdt_bpftrace_enabled": {
+      "wall_time_ms": 1348,
+      "cpu_time_ms": 1272,
+      "max_rss_kib": 52400
+    }
+  },
+  "usdt_session": {
+    "provider": "onix_trace_lab",
+    "register_probes_called": true,
+    "reader_tool": "bpftrace",
+    "status": "attached",
+    "elevated_privileges_used": true,
+    "note": "Optional elevated CAP_BPF/CAP_PERFMON bpftrace capture over Oxide usdt SystemTap v3 probes on x86_64 NixOS."
+  },
+  "host_results": [
+    {
+      "host_id": "nixos-x86_64-aspen3",
+      "arch": "x86_64-linux",
+      "os": "NixOS (Linux 6.18.60)",
+      "page_size_bytes": 4096,
+      "no_root_tracing_works": true,
+      "usdt_registers_and_fires": true,
+      "bpftrace_attaches": true,
+      "note": "No-root Rust tracing export runs without privileges; optional bpftrace uprobe attach requires CAP_BPF + CAP_PERFMON or root."
+    },
+    {
+      "host_id": "nixos-aarch64-asahi-documented",
+      "arch": "aarch64-linux",
+      "os": "NixOS Asahi (linux-asahi, CONFIG_PAGE_SIZE_16KB)",
+      "page_size_bytes": 16384,
+      "no_root_tracing_works": true,
+      "usdt_registers_and_fires": false,
+      "bpftrace_attaches": false,
+      "note": "Negative Asahi USDT result documented per protocol: Oxide usdt ARM support is untested, and 16 KiB page size requires >= 0x4000 ELF alignment and 16 KiB-multiple eBPF ring buffers; no-root tracing export remains unaffected."
+    }
+  ],
+  "agent_steps": [
+    {
+      "run_id": "run-join-001",
+      "step_id": "step-001",
+      "source_kind": "rsi_lab_jsonl",
+      "status": "ok",
+      "failure_class": null,
+      "start_ns": 1763800001000000000,
+      "end_ns": 1763800001250000000,
+      "clock_domain": "realtime_ns"
+    },
+    {
+      "run_id": "run-join-001",
+      "step_id": "step-002",
+      "source_kind": "rsi_lab_jsonl",
+      "status": "ok",
+      "failure_class": null,
+      "start_ns": 1763800001260000000,
+      "end_ns": 1763800001510000000,
+      "clock_domain": "realtime_ns"
+    },
+    {
+      "run_id": "run-join-001",
+      "step_id": "step-003",
+      "source_kind": "rsi_lab_jsonl",
+      "status": "ok",
+      "failure_class": null,
+      "start_ns": 1763800001520000000,
+      "end_ns": 1763800001800000000,
+      "clock_domain": "realtime_ns"
+    },
+    {
+      "run_id": "run-join-001",
+      "step_id": "step-004",
+      "source_kind": "rsi_lab_jsonl",
+      "status": "failed",
+      "failure_class": "tool_stale_drop",
+      "start_ns": 1763800001810000000,
+      "end_ns": 1763800002150000000,
+      "clock_domain": "realtime_ns"
+    },
+    {
+      "run_id": "run-join-001",
+      "step_id": "step-005",
+      "source_kind": "animus_session_export",
+      "status": "ok",
+      "failure_class": null,
+      "start_ns": 1763800002160000000,
+      "end_ns": 1763800002400000000,
+      "clock_domain": "realtime_ns"
+    }
+  ],
+  "tracing_spans": [
+    {
+      "span_id": "sp-001",
+      "parent_span_id": null,
+      "run_id": "run-join-001",
+      "step_id": "step-001",
+      "thread_id": 101,
+      "target": "swarm_core::agent",
+      "name": "load_task_context",
+      "start_ns": 1005000000,
+      "end_ns": 1245000000,
+      "clock_domain": "monotonic_ns",
+      "dropped_events": 0
+    },
+    {
+      "span_id": "sp-002",
+      "parent_span_id": "sp-001",
+      "run_id": "run-join-001",
+      "step_id": "step-002",
+      "thread_id": 101,
+      "target": "swarm_core::tool",
+      "name": "local_tool_start",
+      "start_ns": 1265000000,
+      "end_ns": 1505000000,
+      "clock_domain": "monotonic_ns",
+      "dropped_events": 0
+    },
+    {
+      "span_id": "sp-003",
+      "parent_span_id": "sp-002",
+      "run_id": "run-join-001",
+      "step_id": "step-003",
+      "thread_id": 102,
+      "target": "swarm_core::scorer",
+      "name": "score_candidate_batch",
+      "start_ns": 1525000000,
+      "end_ns": 1795000000,
+      "clock_domain": "monotonic_ns",
+      "dropped_events": 0
+    },
+    {
+      "span_id": "sp-004",
+      "parent_span_id": "sp-002",
+      "run_id": "run-join-001",
+      "step_id": "step-004",
+      "thread_id": 101,
+      "target": "swarm_core::decision",
+      "name": "commit_decision_stale_drop",
+      "start_ns": 1815000000,
+      "end_ns": 2145000000,
+      "clock_domain": "monotonic_ns",
+      "dropped_events": 0
+    },
+    {
+      "span_id": "sp-005",
+      "parent_span_id": null,
+      "run_id": "run-join-001",
+      "step_id": "step-005",
+      "thread_id": 101,
+      "target": "animus::journal",
+      "name": "append_session_receipt",
+      "start_ns": 2165000000,
+      "end_ns": 2395000000,
+      "clock_domain": "monotonic_ns",
+      "dropped_events": 0
+    }
+  ],
+  "usdt_probes": [
+    {
+      "probe_id": "pr-001",
+      "provider": "onix_trace_lab",
+      "probe_name": "step_enter",
+      "run_id": "run-join-001",
+      "step_id": "step-001",
+      "span_id": "sp-001",
+      "thread_id": 101,
+      "pid": 4201,
+      "ts_ns": 1010000000,
+      "clock_domain": "monotonic_ns"
+    },
+    {
+      "probe_id": "pr-002",
+      "provider": "onix_trace_lab",
+      "probe_name": "tool_exec",
+      "run_id": "run-join-001",
+      "step_id": "step-002",
+      "span_id": "sp-002",
+      "thread_id": 101,
+      "pid": 4201,
+      "ts_ns": 1270000000,
+      "clock_domain": "monotonic_ns"
+    },
+    {
+      "probe_id": "pr-003",
+      "provider": "onix_trace_lab",
+      "probe_name": "score_eval",
+      "run_id": "run-join-001",
+      "step_id": "step-003",
+      "span_id": "sp-003",
+      "thread_id": 102,
+      "pid": 4201,
+      "ts_ns": 1530000000,
+      "clock_domain": "monotonic_ns"
+    },
+    {
+      "probe_id": "pr-004",
+      "provider": "onix_trace_lab",
+      "probe_name": "decision_stale_drop",
+      "run_id": "run-join-001",
+      "step_id": "step-004",
+      "span_id": "sp-004",
+      "thread_id": 101,
+      "pid": 4201,
+      "ts_ns": 1825000000,
+      "clock_domain": "monotonic_ns"
+    },
+    {
+      "probe_id": "pr-005",
+      "provider": "onix_trace_lab",
+      "probe_name": "journal_flush",
+      "run_id": "run-join-001",
+      "step_id": "step-005",
+      "span_id": "sp-005",
+      "thread_id": 101,
+      "pid": 4201,
+      "ts_ns": 2170000000,
+      "clock_domain": "monotonic_ns"
+    }
+  ]
+}

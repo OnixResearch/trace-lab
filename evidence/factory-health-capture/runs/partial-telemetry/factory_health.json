@@ -1,0 +1,131 @@
+{
+  "capture_overhead": {
+    "baseline_runtime_ms_total": 16900,
+    "bytes_per_run_mean": 2321.5,
+    "capture_runtime_ms_total": 17230,
+    "overhead_ms_total": 330,
+    "overhead_pct": 1.9527,
+    "raw_body_bytes_total": 421,
+    "redacted_body_bytes_total": 421,
+    "retained_store_bytes": 4643
+  },
+  "experiment_id": "factory-health-capture-v1-partial-telemetry",
+  "factory_metrics": {
+    "human_productivity_review_minutes": {
+      "missing_data_count": 1,
+      "missing_data_runs": [
+        {
+          "reason": "missing_human_review_telemetry",
+          "run_id": "run-partial-001"
+        }
+      ],
+      "stats": {
+        "count": 1,
+        "max": 6,
+        "mean": 6.0,
+        "median": 6.0,
+        "min": 6,
+        "p95": 6
+      }
+    },
+    "ideation_to_merge_ms": {
+      "missing_data_count": 2,
+      "missing_data_runs": [
+        {
+          "reason": "missing_merge_receipt",
+          "run_id": "run-partial-001"
+        },
+        {
+          "reason": "unmerged_run",
+          "run_id": "run-partial-002"
+        }
+      ],
+      "stats": null
+    },
+    "incident_counts": {
+      "by_class": {},
+      "by_severity": {},
+      "incident_audited_runs": 1,
+      "incidents_per_merged_change": null,
+      "merged_runs_with_incident_audit": 0,
+      "missing_data_count": 1,
+      "missing_data_runs": [
+        {
+          "reason": "missing_incident_audit",
+          "run_id": "run-partial-001"
+        }
+      ],
+      "total_incidents": 0
+    },
+    "time_to_merge_ms": {
+      "missing_data_count": 2,
+      "missing_data_runs": [
+        {
+          "reason": "missing_merge_receipt",
+          "run_id": "run-partial-001"
+        },
+        {
+          "reason": "unmerged_run",
+          "run_id": "run-partial-002"
+        }
+      ],
+      "stats": null
+    },
+    "token_spend_relative_to_merge": {
+      "computable_runs": 1,
+      "merged_runs_with_token_telemetry": 0,
+      "merged_token_share": null,
+      "merged_tokens": 0,
+      "missing_data_count": 1,
+      "missing_data_runs": [
+        {
+          "reason": "missing_token_telemetry",
+          "run_id": "run-partial-001"
+        }
+      ],
+      "non_merged_tokens": 13400,
+      "tokens_per_merged_change": null,
+      "total_tokens": 13400
+    }
+  },
+  "non_gating_claims": [
+    "GeoffreyHuntley (10 Nov 2026) proposed starting by capturing all agent traces and tracking time-to-merge, token spend relative to merge, ideation-to-merge, incidents, and human productivity; quoted strictly as a proposed starting point, not an acceptance gate.",
+    "Jared Siegel (cited 18 Oct 2026) argued for a self-hosted LLM proxy for inference-side call logging; quoted strictly as a claim and not a prerequisite here."
+  ],
+  "pinned_commits": {
+    "animus": "365b0ee6",
+    "rsi_lab": "7a4090bc",
+    "trace_lab": "880bcdb1"
+  },
+  "policy": {
+    "capture_enabled": true,
+    "default_off": true,
+    "hosted_dashboard_used": false,
+    "kiln_receipt_scope_preserved": true,
+    "llm_proxy_or_otel_prerequisite": false,
+    "production_capture_enabled": false
+  },
+  "primary_issue": null,
+  "redaction_and_round_trip": {
+    "round_trip_mismatches": 0,
+    "round_trip_verified": 2,
+    "total_redactions": {
+      "path_redactions": 0,
+      "pii_redactions": 0,
+      "secret_redactions": 0,
+      "total_redactions": 0
+    },
+    "unredacted_leak_count": 0
+  },
+  "run_counts": {
+    "abandoned_runs": 0,
+    "failed_runs": 0,
+    "merged_runs": 1,
+    "open_runs": 1,
+    "total_runs": 2
+  },
+  "schema": "trace-lab.factory-health-report.v1",
+  "scope_boundary": "Separate from trace-lab#1 (cohort benchmark) and trace-lab#3 (OTel GenAI store); leaves kiln#56 closed and kiln#91 focused strictly on review-identity binding.",
+  "valid": true,
+  "violations": []
+}

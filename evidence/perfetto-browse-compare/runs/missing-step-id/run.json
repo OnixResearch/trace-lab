@@ -1,0 +1,21 @@
+{
+  "browse_comparison_blake3": "68108fe72e27d1213359b4b341b916d072db229787a4a68a3895e90355d36ec6",
+  "default_off": true,
+  "experiment_id": "perfetto-browse-compare-v1-missing-step-id",
+  "exporter_enabled": true,
+  "failed_step_locatable_in_perfetto": false,
+  "hosted_upload_required": false,
+  "input_blake3": "948cbb794d9f6e7a93a22473b8093092714ee13cfae2f25d75c450fca9b4914e",
+  "input_bytes": 2605,
+  "input_source": "file",
+  "issue": null,
+  "known_failed_step_id": "step-004",
+  "perfetto_on_disk_bytes": 1320,
+  "run_id": "run-missing-step-002",
+  "schema": "trace-lab.perfetto-browse-compare-run.v1",
+  "scope": "bounded local Perfetto-format browse view export and comparison against self-hosted Phoenix (#3) and CLI/JSONL; zero cloud upload",
+  "summary_blake3": "ba5040bcfcc116ea42303878825379762333ba19255aee95712a7bb9d3a9e553",
+  "trace_event_schema_valid": true,
+  "trace_perfetto_blake3": "df7f50f3553f4d49c0cffc6963cc348d7304e2c1f1e8391865b32e5f2bbb5f15",
+  "verdict": "completed"
+}

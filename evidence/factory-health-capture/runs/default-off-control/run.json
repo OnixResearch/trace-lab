@@ -1,0 +1,11 @@
+{
+  "capture_enabled": false,
+  "captured_runs": 0,
+  "default_off": true,
+  "issue": null,
+  "production_capture_enabled": false,
+  "retained_bodies": 0,
+  "schema": "trace-lab.factory-health-capture-run.v1",
+  "scope": "default-off coding-agent capture; pass --enable-capture to opt in for a bounded local run",
+  "verdict": "capture-disabled"
+}

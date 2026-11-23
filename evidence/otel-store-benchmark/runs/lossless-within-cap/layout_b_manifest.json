@@ -1,0 +1,36 @@
+{
+  "blob_digests": [
+    "blake3:2233316efff70c0e4ad74d63eee621bcb7ff20de1f9e99796385d4c38d517760",
+    "blake3:5bb67b754608773ae7199892a3c535da21f9f59832f6eb0056d9766eed757cd9",
+    "blake3:9ec0be6b6ffbcd1f7e62d18091fea6447d6d319d369213ec411440261b784b69",
+    "blake3:cda2f78860da9b2e8b8f69685b89c13a5b4268d97b03574177986bed1e51dd37"
+  ],
+  "calls": [
+    {
+      "input_refs": [
+        "blake3:9ec0be6b6ffbcd1f7e62d18091fea6447d6d319d369213ec411440261b784b69"
+      ],
+      "model": "local-coder-32b",
+      "operation": "invoke_agent",
+      "output_ref": "blake3:5bb67b754608773ae7199892a3c535da21f9f59832f6eb0056d9766eed757cd9",
+      "run_id": "otel-lossless-001",
+      "turn_index": 0
+    },
+    {
+      "input_refs": [
+        "blake3:9ec0be6b6ffbcd1f7e62d18091fea6447d6d319d369213ec411440261b784b69",
+        "blake3:5bb67b754608773ae7199892a3c535da21f9f59832f6eb0056d9766eed757cd9",
+        "blake3:cda2f78860da9b2e8b8f69685b89c13a5b4268d97b03574177986bed1e51dd37"
+      ],
+      "model": "local-coder-32b",
+      "operation": "chat",
+      "output_ref": "blake3:2233316efff70c0e4ad74d63eee621bcb7ff20de1f9e99796385d4c38d517760",
+      "run_id": "otel-lossless-001",
+      "turn_index": 1
+    }
+  ],
+  "experiment_id": "otel-store-benchmark-v1-lossless-within-cap",
+  "schema": "trace-lab.layout-b-content-addressed.v1",
+  "total_references": 6,
+  "unique_blob_count": 4
+}

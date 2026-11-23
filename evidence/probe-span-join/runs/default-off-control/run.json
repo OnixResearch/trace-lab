@@ -1,0 +1,10 @@
+{
+  "default_off": true,
+  "issue": null,
+  "production_capture_enabled": false,
+  "schema": "trace-lab.probe-span-join-run.v1",
+  "scope": "default-off tracing/USDT probe joiner; pass --enable-tracing (no-root) and/or --enable-usdt to run",
+  "tracing_export_enabled": false,
+  "usdt_probes_enabled": false,
+  "verdict": "capture-disabled"
+}

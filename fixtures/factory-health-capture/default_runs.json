@@ -1,0 +1,190 @@
+{
+  "schema": "trace-lab.factory-health-capture-bundle.v1",
+  "experiment_id": "factory-health-capture-v1-default",
+  "default_off": true,
+  "production_capture_enabled": false,
+  "kiln_receipt_scope_preserved": true,
+  "pinned_commits": {
+    "rsi_lab": "7a4090bc",
+    "animus": "365b0ee6",
+    "trace_lab": "880bcdb1"
+  },
+  "runs": [
+    {
+      "run_id": "run-rsi-001",
+      "source_kind": "rsi_lab_jsonl",
+      "source_commit": "7a4090bc",
+      "outcome": "merged",
+      "attempt_receipt_ref": "kiln-receipt:att-001",
+      "tags": ["swarm-decision", "merged"],
+      "ideation_ts_ms": 1763800000000,
+      "run_start_ts_ms": 1763800600000,
+      "merge_ts_ms": 1763801800000,
+      "input_tokens": 18200,
+      "output_tokens": 4100,
+      "human_review_minutes": 12,
+      "incident_audit_present": true,
+      "incidents": [],
+      "baseline_runtime_ms": 14200,
+      "capture_runtime_ms": 14460,
+      "truncation_note": "rsi-lab max_event_bytes respected; shell stdout omitted per TRACE_FORMAT.md",
+      "body": {
+        "trial_id": "trial-rsi-factory-001",
+        "messages": [
+          {"role": "user", "content": "Fix defer_decision_for_local_tool race and add regression test."},
+          {"role": "assistant", "content": "Patched decision deferral gate and verified zero stale drops."}
+        ],
+        "tool_calls": ["read_file", "edit_file", "cargo_test"]
+      }
+    },
+    {
+      "run_id": "run-rsi-002",
+      "source_kind": "rsi_lab_jsonl",
+      "source_commit": "7a4090bc",
+      "outcome": "merged",
+      "attempt_receipt_ref": "kiln-receipt:att-002",
+      "tags": ["raft-window", "merged"],
+      "ideation_ts_ms": 1763802000000,
+      "run_start_ts_ms": 1763802900000,
+      "merge_ts_ms": 1763804700000,
+      "input_tokens": 24500,
+      "output_tokens": 5800,
+      "human_review_minutes": 18,
+      "incident_audit_present": true,
+      "incidents": [
+        {
+          "incident_id": "inc-001",
+          "incident_class": "ci_flake_retry",
+          "severity": "low"
+        }
+      ],
+      "baseline_runtime_ms": 19500,
+      "capture_runtime_ms": 19910,
+      "truncation_note": "rsi-lab max_event_bytes respected; teacher prompt omitted per TRACE_FORMAT.md",
+      "body": {
+        "trial_id": "trial-rsi-factory-002",
+        "messages": [
+          {"role": "user", "content": "Verify quorum read acknowledger correlation for leader checkpoint."},
+          {"role": "assistant", "content": "Added guard-control check; auth header Bearer synthetic_local_tok_0002 scrubbed on capture."}
+        ],
+        "reviewer_note": "Contact ops.reviewer@example.invalid if flaky timer recurs."
+      }
+    },
+    {
+      "run_id": "run-harbor-003",
+      "source_kind": "rsi_lab_harbor_receipt",
+      "source_commit": "7a4090bc",
+      "outcome": "merged",
+      "attempt_receipt_ref": "kiln-receipt:att-003",
+      "tags": ["harbor", "merged"],
+      "ideation_ts_ms": null,
+      "run_start_ts_ms": 1763805000000,
+      "merge_ts_ms": 1763806500000,
+      "input_tokens": 15900,
+      "output_tokens": 3600,
+      "human_review_minutes": 9,
+      "incident_audit_present": true,
+      "incidents": [],
+      "baseline_runtime_ms": 11800,
+      "capture_runtime_ms": 12010,
+      "truncation_note": "harbor receipt retained verbatim; no ideation ticket timestamp attached",
+      "body": {
+        "trial_id": "trial-harbor-factory-003",
+        "harbor_receipt": {
+          "trial_end_reason": "verified_pass",
+          "teacher_calls": 1,
+          "wall_time_ms": 11800
+        },
+        "summary": "Repaired bounded digest verification error path."
+      }
+    },
+    {
+      "run_id": "run-harbor-004",
+      "source_kind": "rsi_lab_harbor_receipt",
+      "source_commit": "7a4090bc",
+      "outcome": "failed",
+      "attempt_receipt_ref": "kiln-receipt:att-004",
+      "tags": ["harbor", "timeout", "failed"],
+      "ideation_ts_ms": 1763807000000,
+      "run_start_ts_ms": 1763807400000,
+      "merge_ts_ms": null,
+      "input_tokens": 31200,
+      "output_tokens": 8900,
+      "human_review_minutes": null,
+      "incident_audit_present": true,
+      "incidents": [
+        {
+          "incident_id": "inc-002",
+          "incident_class": "reasoning_budget_exhausted",
+          "severity": "medium"
+        }
+      ],
+      "baseline_runtime_ms": 28400,
+      "capture_runtime_ms": 28950,
+      "truncation_note": "harbor receipt retained verbatim; teacher prompt/reply omitted",
+      "body": {
+        "trial_id": "trial-harbor-factory-004",
+        "harbor_receipt": {
+          "trial_end_reason": "token_budget_timeout",
+          "teacher_calls": 2,
+          "wall_time_ms": 28400
+        },
+        "summary": "Exhausted token cap before emitting valid patch diff."
+      }
+    },
+    {
+      "run_id": "run-animus-005",
+      "source_kind": "animus_session_export",
+      "source_commit": "365b0ee6",
+      "outcome": "merged",
+      "attempt_receipt_ref": "kiln-receipt:att-005",
+      "tags": ["animus", "redacted", "merged"],
+      "ideation_ts_ms": 1763808000000,
+      "run_start_ts_ms": 1763808900000,
+      "merge_ts_ms": 1763811000000,
+      "input_tokens": 21400,
+      "output_tokens": 4700,
+      "human_review_minutes": 15,
+      "incident_audit_present": true,
+      "incidents": [],
+      "baseline_runtime_ms": 16200,
+      "capture_runtime_ms": 16520,
+      "truncation_note": "default animus export redaction stays in force",
+      "body": {
+        "session_snapshot_id": "snap-animus-factory-005",
+        "export_format": "supervised",
+        "messages": [
+          {"role": "user", "content": "Add capability-scoped session journal checksum test."},
+          {"role": "assistant", "content": "Implemented BLAKE3 journal entry verification with default redaction."}
+        ]
+      }
+    },
+    {
+      "run_id": "run-animus-006",
+      "source_kind": "animus_session_export",
+      "source_commit": "365b0ee6",
+      "outcome": "abandoned",
+      "attempt_receipt_ref": null,
+      "tags": ["animus", "abandoned"],
+      "ideation_ts_ms": 1763812000000,
+      "run_start_ts_ms": 1763812300000,
+      "merge_ts_ms": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "human_review_minutes": null,
+      "incident_audit_present": false,
+      "incidents": [],
+      "baseline_runtime_ms": 8100,
+      "capture_runtime_ms": 8240,
+      "truncation_note": "admitted animus export lacked token counters and incident audit linkage",
+      "body": {
+        "session_snapshot_id": "snap-animus-factory-006",
+        "export_format": "supervised",
+        "messages": [
+          {"role": "user", "content": "Explore speculative refactor of trace index serialization."},
+          {"role": "assistant", "content": "Refactor paused; superseded by smaller scoped PR."}
+        ]
+      }
+    }
+  ]
+}

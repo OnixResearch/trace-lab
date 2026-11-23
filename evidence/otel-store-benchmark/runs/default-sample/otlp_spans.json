@@ -1,0 +1,309 @@
+{
+  "experiment_id": "otel-store-benchmark-v1-default",
+  "schema": "trace-lab.otel-genai-spans.v1",
+  "semantic_conventions_genai_rev": "open-telemetry/semantic-conventions-genai@v1.37.0-dev",
+  "spans": [
+    {
+      "attributes": {
+        "anthropic.content.truncated": false,
+        "gen_ai.agent.name": "animus-journal",
+        "gen_ai.input.messages": "[{\"content\":\"Export admitted session journal snapshot [REDACTED] for local OTLP comparison.\",\"kind\":\"prompt\",\"role\":\"user\"}]",
+        "gen_ai.operation.name": "create_agent",
+        "gen_ai.output.messages": "[{\"content\":\"Session snapshot exported with default Animus redaction intact.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": null,
+        "gen_ai.usage.input_tokens": 390,
+        "gen_ai.usage.output_tokens": 95,
+        "trace_lab.redacted": true,
+        "trace_lab.retained_custom_attributes": [
+          "animus.session_snapshot_id"
+        ],
+        "trace_lab.run_id": "otel-animus-003",
+        "trace_lab.source_commit": "365b0ee6",
+        "trace_lab.source_kind": "animus_session_export",
+        "trace_lab.turn_index": 0
+      },
+      "ingested": true,
+      "span_id": "otel-animus-003-turn-000",
+      "trace_id": "otel-trace-otel-animus-003"
+    },
+    {
+      "attributes": {
+        "anthropic.content.truncated": false,
+        "gen_ai.agent.name": "animus-journal",
+        "gen_ai.input.messages": "[{\"content\":\"Export admitted session journal snapshot [REDACTED] for local OTLP comparison.\",\"kind\":\"prompt\",\"role\":\"user\"},{\"content\":\"Session snapshot exported with default Animus redaction intact.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"Confirm best-effort delivery accounting when an exporter drops a span.\",\"kind\":\"prompt\",\"role\":\"user\"}]",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.output.messages": "[{\"content\":\"Recorded explicit span drop telemetry without silent repair.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": null,
+        "gen_ai.usage.input_tokens": 610,
+        "gen_ai.usage.output_tokens": 105,
+        "trace_lab.redacted": true,
+        "trace_lab.retained_custom_attributes": [
+          "animus.session_snapshot_id"
+        ],
+        "trace_lab.run_id": "otel-animus-003",
+        "trace_lab.source_commit": "365b0ee6",
+        "trace_lab.source_kind": "animus_session_export",
+        "trace_lab.turn_index": 1
+      },
+      "ingested": false,
+      "span_id": "otel-animus-003-turn-001",
+      "trace_id": "otel-trace-otel-animus-003"
+    },
+    {
+      "attributes": {
+        "anthropic.content.truncated": false,
+        "gen_ai.agent.name": "harbor-repair",
+        "gen_ai.input.messages": "[{\"content\":\"Repair schema_parse_error in Harbor cohort evaluator without altering split isolation.\",\"kind\":\"prompt\",\"role\":\"user\"}]",
+        "gen_ai.operation.name": "invoke_workflow",
+        "gen_ai.output.messages": "[{\"content\":\"Found unclosed brace in assistant JSON output; enforcing strict RFC-8259 duplicate-key scanner.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": null,
+        "gen_ai.usage.input_tokens": 510,
+        "gen_ai.usage.output_tokens": 125,
+        "trace_lab.redacted": false,
+        "trace_lab.retained_custom_attributes": [
+          "rsi_lab.harbor_receipt_id"
+        ],
+        "trace_lab.run_id": "otel-harbor-002",
+        "trace_lab.source_commit": "7a4090bc",
+        "trace_lab.source_kind": "rsi_lab_harbor_receipt",
+        "trace_lab.turn_index": 0
+      },
+      "ingested": true,
+      "span_id": "otel-harbor-002-turn-000",
+      "trace_id": "otel-trace-otel-harbor-002"
+    },
+    {
+      "attributes": {
+        "anthropic.content.truncated": false,
+        "gen_ai.agent.name": "harbor-repair",
+        "gen_ai.input.messages": "[{\"content\":\"Repair schema_parse_error in Harbor cohort evaluator without altering split isolation.\",\"kind\":\"prompt\",\"role\":\"user\"},{\"content\":\"Found unclosed brace in assistant JSON output; enforcing strict RFC-8259 duplicate-key scanner.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"cargo test --offline --locked passed; split_leakage quarantined and rejected with exit 1.\",\"kind\":\"tool_result\",\"role\":\"tool\"}]",
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.output.messages": "[{\"content\":\"Harbor repair verified cleanly under matched budget.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": "cargo_test",
+        "gen_ai.usage.input_tokens": 790,
+        "gen_ai.usage.output_tokens": 130,
+        "trace_lab.redacted": false,
+        "trace_lab.retained_custom_attributes": [
+          "rsi_lab.harbor_receipt_id"
+        ],
+        "trace_lab.run_id": "otel-harbor-002",
+        "trace_lab.source_commit": "7a4090bc",
+        "trace_lab.source_kind": "rsi_lab_harbor_receipt",
+        "trace_lab.turn_index": 1
+      },
+      "ingested": true,
+      "span_id": "otel-harbor-002-turn-001",
+      "trace_id": "otel-trace-otel-harbor-002"
+    },
+    {
+      "attributes": {
+        "anthropic.content.truncated": false,
+        "gen_ai.agent.name": "swarm-coder",
+        "gen_ai.input.messages": "[{\"content\":\"Diagnose quorum linearizable read guard failure and verify state transitions without speculative scoring.\",\"kind\":\"prompt\",\"role\":\"system\"},{\"content\":\"Inspect leader checkpoint and read_retry transition ordering in trace-lab.\",\"kind\":\"prompt\",\"role\":\"user\"}]",
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.output.messages": "[{\"content\":\"Reading mapping.rs to inspect leader-checkpoint and read-retry ordering invariants.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": null,
+        "gen_ai.usage.input_tokens": 420,
+        "gen_ai.usage.output_tokens": 110,
+        "trace_lab.redacted": false,
+        "trace_lab.retained_custom_attributes": [
+          "rsi_lab.trial_id"
+        ],
+        "trace_lab.run_id": "otel-rsi-multi-001",
+        "trace_lab.source_commit": "7a4090bc",
+        "trace_lab.source_kind": "rsi_lab_jsonl",
+        "trace_lab.turn_index": 0
+      },
+      "ingested": true,
+      "span_id": "otel-rsi-multi-001-turn-000",
+      "trace_id": "otel-trace-otel-rsi-multi-001"
+    },
+    {
+      "attributes": {
+        "anthropic.content.truncated": false,
+        "gen_ai.agent.name": "swarm-coder",
+        "gen_ai.input.messages": "[{\"content\":\"Diagnose quorum linearizable read guard failure and verify state transitions without speculative scoring.\",\"kind\":\"prompt\",\"role\":\"system\"},{\"content\":\"Inspect leader checkpoint and read_retry transition ordering in trace-lab.\",\"kind\":\"prompt\",\"role\":\"user\"},{\"content\":\"Reading mapping.rs to inspect leader-checkpoint and read-retry ordering invariants.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"mapping.rs: earlier-write-ack supplies priorAcknowledged; read-started requires observed pending-read fields and single voter acknowledger.\",\"kind\":\"tool_result\",\"role\":\"tool\"}]",
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.output.messages": "[{\"content\":\"Verified read-started requires distinct request ref; checking quorum-read-current acknowledger union.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": "read_file",
+        "gen_ai.usage.input_tokens": 680,
+        "gen_ai.usage.output_tokens": 135,
+        "trace_lab.redacted": false,
+        "trace_lab.retained_custom_attributes": [
+          "rsi_lab.trial_id"
+        ],
+        "trace_lab.run_id": "otel-rsi-multi-001",
+        "trace_lab.source_commit": "7a4090bc",
+        "trace_lab.source_kind": "rsi_lab_jsonl",
+        "trace_lab.turn_index": 1
+      },
+      "ingested": true,
+      "span_id": "otel-rsi-multi-001-turn-001",
+      "trace_id": "otel-trace-otel-rsi-multi-001"
+    },
+    {
+      "attributes": {
+        "anthropic.content.truncated": false,
+        "gen_ai.agent.name": "swarm-coder",
+        "gen_ai.input.messages": "[{\"content\":\"Diagnose quorum linearizable read guard failure and verify state transitions without speculative scoring.\",\"kind\":\"prompt\",\"role\":\"system\"},{\"content\":\"Inspect leader checkpoint and read_retry transition ordering in trace-lab.\",\"kind\":\"prompt\",\"role\":\"user\"},{\"content\":\"Reading mapping.rs to inspect leader-checkpoint and read-retry ordering invariants.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"mapping.rs: earlier-write-ack supplies priorAcknowledged; read-started requires observed pending-read fields and single voter acknowledger.\",\"kind\":\"tool_result\",\"role\":\"tool\"},{\"content\":\"Verified read-started requires distinct request ref; checking quorum-read-current acknowledger union.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"checker result: ReadComplete verified distinct acknowledgers {A, B}; stale_decision_drop guard active on local tool boundary.\",\"kind\":\"tool_result\",\"role\":\"tool\"}]",
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.output.messages": "[{\"content\":\"All quorum transitions align; running deterministic digest comparison across two fresh 0o700 runs.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": "run_checker",
+        "gen_ai.usage.input_tokens": 940,
+        "gen_ai.usage.output_tokens": 150,
+        "trace_lab.redacted": false,
+        "trace_lab.retained_custom_attributes": [
+          "rsi_lab.trial_id"
+        ],
+        "trace_lab.run_id": "otel-rsi-multi-001",
+        "trace_lab.source_commit": "7a4090bc",
+        "trace_lab.source_kind": "rsi_lab_jsonl",
+        "trace_lab.turn_index": 2
+      },
+      "ingested": true,
+      "span_id": "otel-rsi-multi-001-turn-002",
+      "trace_id": "otel-trace-otel-rsi-multi-001"
+    },
+    {
+      "attributes": {
+        "anthropic.content.truncated": true,
+        "gen_ai.agent.name": "swarm-coder",
+        "gen_ai.input.messages": "[{\"content\":\"Diagnose quorum linearizable read guard failure and verify state transitions without speculative scoring.\",\"kind\":\"prompt\",\"role\":\"system\"},{\"content\":\"Inspect leader checkpoint and read_retry transition ordering in trace-lab.\",\"kind\":\"prompt\",\"role\":\"user\"},{\"content\":\"Reading mapping.rs to inspect leader-checkpoint and read-retry ordering invariants.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"mapping.rs: earlier-write-ack supplies priorAcknowledged; read-started requires observed pending-read fields and single voter acknowledger.\",\"kind\":\"tool_result\",\"role\":\"tool\"},{\"content\":\"Verified read-started requires distinct request ref; checking quorum-read-current acknowledger union.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"checker result: ReadComplete verified distinct acknowledgers {A, B}; stale_decision_drop guard active on local tool boundary.\",\"kind\":\"tool_result\",\"role\":\"tool\"},{\"content\":\"All quorum transitions align; running deterministic digest comparison across two fresh 0o700 runs.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"cmp run1/run.json run2/run.json -> byte-identical; blake3 verified; zero /home path leaks detect",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.output.messages": "[{\"content\":\"Completed verification of quorum read window with exact conservation and deterministic byte-identical output.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": null,
+        "gen_ai.usage.input_tokens": 1220,
+        "gen_ai.usage.output_tokens": 165,
+        "trace_lab.redacted": false,
+        "trace_lab.retained_custom_attributes": [
+          "rsi_lab.trial_id"
+        ],
+        "trace_lab.run_id": "otel-rsi-multi-001",
+        "trace_lab.source_commit": "7a4090bc",
+        "trace_lab.source_kind": "rsi_lab_jsonl",
+        "trace_lab.turn_index": 3
+      },
+      "ingested": true,
+      "span_id": "otel-rsi-multi-001-turn-003",
+      "trace_id": "otel-trace-otel-rsi-multi-001"
+    },
+    {
+      "attributes": {
+        "anthropic.content.truncated": true,
+        "gen_ai.agent.name": "swarm-coder",
+        "gen_ai.input.messages": "[{\"content\":\"Diagnose quorum linearizable read guard failure and verify state transitions without speculative scoring.\",\"kind\":\"prompt\",\"role\":\"system\"},{\"content\":\"Inspect leader checkpoint and read_retry transition ordering in trace-lab.\",\"kind\":\"prompt\",\"role\":\"user\"},{\"content\":\"Reading mapping.rs to inspect leader-checkpoint and read-retry ordering invariants.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"mapping.rs: earlier-write-ack supplies priorAcknowledged; read-started requires observed pending-read fields and single voter acknowledger.\",\"kind\":\"tool_result\",\"role\":\"tool\"},{\"content\":\"Verified read-started requires distinct request ref; checking quorum-read-current acknowledger union.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"checker result: ReadComplete verified distinct acknowledgers {A, B}; stale_decision_drop guard active on local tool boundary.\",\"kind\":\"tool_result\",\"role\":\"tool\"},{\"content\":\"All quorum transitions align; running deterministic digest comparison across two fresh 0o700 runs.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"cmp run1/run.json run2/run.json -> byte-identical; blake3 verified; zero /home path leaks detect",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.output.messages": "[{\"content\":\"Receipt ready: NoLocalToolStaleDrop and quorum read-index window invariants hold with zero violations.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": null,
+        "gen_ai.usage.input_tokens": 1510,
+        "gen_ai.usage.output_tokens": 140,
+        "trace_lab.redacted": false,
+        "trace_lab.retained_custom_attributes": [
+          "rsi_lab.trial_id"
+        ],
+        "trace_lab.run_id": "otel-rsi-multi-001",
+        "trace_lab.source_commit": "7a4090bc",
+        "trace_lab.source_kind": "rsi_lab_jsonl",
+        "trace_lab.turn_index": 4
+      },
+      "ingested": true,
+      "span_id": "otel-rsi-multi-001-turn-004",
+      "trace_id": "otel-trace-otel-rsi-multi-001"
+    },
+    {
+      "attributes": {
+        "anthropic.content.truncated": true,
+        "gen_ai.agent.name": "swarm-coder",
+        "gen_ai.input.messages": "[{\"content\":\"Diagnose quorum linearizable read guard failure and verify state transitions without speculative scoring.\",\"kind\":\"prompt\",\"role\":\"system\"},{\"content\":\"Inspect leader checkpoint and read_retry transition ordering in trace-lab.\",\"kind\":\"prompt\",\"role\":\"user\"},{\"content\":\"Reading mapping.rs to inspect leader-checkpoint and read-retry ordering invariants.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"mapping.rs: earlier-write-ack supplies priorAcknowledged; read-started requires observed pending-read fields and single voter acknowledger.\",\"kind\":\"tool_result\",\"role\":\"tool\"},{\"content\":\"Verified read-started requires distinct request ref; checking quorum-read-current acknowledger union.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"checker result: ReadComplete verified distinct acknowledgers {A, B}; stale_decision_drop guard active on local tool boundary.\",\"kind\":\"tool_result\",\"role\":\"tool\"},{\"content\":\"All quorum transitions align; running deterministic digest comparison across two fresh 0o700 runs.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"cmp run1/run.json run2/run.json -> byte-identical; blake3 verified; zero /home path leaks detect",
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.output.messages": "[{\"content\":\"Clippy clean; verifying cairn specification status and strict duplicate-key rejection suite.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": "cargo_clippy",
+        "gen_ai.usage.input_tokens": 1820,
+        "gen_ai.usage.output_tokens": 155,
+        "trace_lab.redacted": false,
+        "trace_lab.retained_custom_attributes": [
+          "rsi_lab.trial_id"
+        ],
+        "trace_lab.run_id": "otel-rsi-multi-001",
+        "trace_lab.source_commit": "7a4090bc",
+        "trace_lab.source_kind": "rsi_lab_jsonl",
+        "trace_lab.turn_index": 5
+      },
+      "ingested": true,
+      "span_id": "otel-rsi-multi-001-turn-005",
+      "trace_id": "otel-trace-otel-rsi-multi-001"
+    },
+    {
+      "attributes": {
+        "anthropic.content.truncated": true,
+        "gen_ai.agent.name": "swarm-coder",
+        "gen_ai.input.messages": "[{\"content\":\"Diagnose quorum linearizable read guard failure and verify state transitions without speculative scoring.\",\"kind\":\"prompt\",\"role\":\"system\"},{\"content\":\"Inspect leader checkpoint and read_retry transition ordering in trace-lab.\",\"kind\":\"prompt\",\"role\":\"user\"},{\"content\":\"Reading mapping.rs to inspect leader-checkpoint and read-retry ordering invariants.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"mapping.rs: earlier-write-ack supplies priorAcknowledged; read-started requires observed pending-read fields and single voter acknowledger.\",\"kind\":\"tool_result\",\"role\":\"tool\"},{\"content\":\"Verified read-started requires distinct request ref; checking quorum-read-current acknowledger union.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"checker result: ReadComplete verified distinct acknowledgers {A, B}; stale_decision_drop guard active on local tool boundary.\",\"kind\":\"tool_result\",\"role\":\"tool\"},{\"content\":\"All quorum transitions align; running deterministic digest comparison across two fresh 0o700 runs.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"cmp run1/run.json run2/run.json -> byte-identical; blake3 verified; zero /home path leaks detect",
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.output.messages": "[{\"content\":\"Cairn status valid; checking byte-for-byte determinism and 0o700 directory permissions on retained evidence.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": "cairn_status",
+        "gen_ai.usage.input_tokens": 2140,
+        "gen_ai.usage.output_tokens": 145,
+        "trace_lab.redacted": false,
+        "trace_lab.retained_custom_attributes": [
+          "rsi_lab.trial_id"
+        ],
+        "trace_lab.run_id": "otel-rsi-multi-001",
+        "trace_lab.source_commit": "7a4090bc",
+        "trace_lab.source_kind": "rsi_lab_jsonl",
+        "trace_lab.turn_index": 6
+      },
+      "ingested": true,
+      "span_id": "otel-rsi-multi-001-turn-006",
+      "trace_id": "otel-trace-otel-rsi-multi-001"
+    },
+    {
+      "attributes": {
+        "anthropic.content.truncated": true,
+        "gen_ai.agent.name": "swarm-coder",
+        "gen_ai.input.messages": "[{\"content\":\"Diagnose quorum linearizable read guard failure and verify state transitions without speculative scoring.\",\"kind\":\"prompt\",\"role\":\"system\"},{\"content\":\"Inspect leader checkpoint and read_retry transition ordering in trace-lab.\",\"kind\":\"prompt\",\"role\":\"user\"},{\"content\":\"Reading mapping.rs to inspect leader-checkpoint and read-retry ordering invariants.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"mapping.rs: earlier-write-ack supplies priorAcknowledged; read-started requires observed pending-read fields and single voter acknowledger.\",\"kind\":\"tool_result\",\"role\":\"tool\"},{\"content\":\"Verified read-started requires distinct request ref; checking quorum-read-current acknowledger union.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"checker result: ReadComplete verified distinct acknowledgers {A, B}; stale_decision_drop guard active on local tool boundary.\",\"kind\":\"tool_result\",\"role\":\"tool\"},{\"content\":\"All quorum transitions align; running deterministic digest comparison across two fresh 0o700 runs.\",\"kind\":\"model_response\",\"role\":\"assistant\"},{\"content\":\"cmp run1/run.json run2/run.json -> byte-identical; blake3 verified; zero /home path leaks detect",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.output.messages": "[{\"content\":\"Confirmed Cargo.toml and Cargo.lock untouched, offline build green, zero cloud dependencies, and full byte-identical verification complete.\",\"kind\":\"model_response\",\"role\":\"assistant\"}]",
+        "gen_ai.request.model": "local-coder-32b",
+        "gen_ai.system": "onix.local",
+        "gen_ai.tool.name": null,
+        "gen_ai.usage.input_tokens": 2480,
+        "gen_ai.usage.output_tokens": 160,
+        "trace_lab.redacted": false,
+        "trace_lab.retained_custom_attributes": [
+          "rsi_lab.trial_id"
+        ],
+        "trace_lab.run_id": "otel-rsi-multi-001",
+        "trace_lab.source_commit": "7a4090bc",
+        "trace_lab.source_kind": "rsi_lab_jsonl",
+        "trace_lab.turn_index": 7
+      },
+      "ingested": true,
+      "span_id": "otel-rsi-multi-001-turn-007",
+      "trace_id": "otel-trace-otel-rsi-multi-001"
+    }
+  ],
+  "target_endpoint": "http://127.0.0.1:6006/v1/traces",
+  "target_store": "phoenix_self_host"
+}

@@ -1,7 +1,12 @@
 mod checker;
 mod cohort;
+mod common;
+mod factory;
 mod mapping;
+mod otel;
 mod packed;
+mod perfetto;
+mod probe_join;
 mod swarm_core;
 
 use std::ffi::{OsStr, OsString};
@@ -14,7 +19,7 @@ use std::process::ExitCode;
 
 use serde_json::{Value, json};
 
-const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR\n  trace-lab trace-cohort-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR";
+const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR\n  trace-lab trace-cohort-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab factory-health-capture [--enable-capture] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab otel-store-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab probe-span-join [--enable-tracing] [--enable-usdt] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab perfetto-browse-compare [--enable-export] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR";
 const MODEL_MAX_BYTES: usize = 32 * 1024;
 const CONFIG_MAX_BYTES: usize = 4 * 1024;
 const CHECKER_MAX_BYTES: usize = 128 * 1024 * 1024;
@@ -38,6 +43,10 @@ fn request() -> Result<u8> {
         Some("validate-aspen-guard-control") => request_aspen(args, mapping::Arm::GuardControl),
         Some("validate-swarm-core-timing") => request_swarm_core(args),
         Some("trace-cohort-benchmark") => request_trace_cohort(args),
+        Some("factory-health-capture") => request_factory_capture(args),
+        Some("otel-store-benchmark") => request_otel_benchmark(args),
+        Some("probe-span-join") => request_probe_join(args),
+        Some("perfetto-browse-compare") => request_perfetto_compare(args),
         _ => Err(USAGE.into()),
     }
 }
@@ -288,6 +297,478 @@ fn request_trace_cohort(mut args: impl Iterator<Item = OsString>) -> Result<u8> 
     );
     result["cohort_comparison_blake3"] = json!(blake3::hash(&comparison_bytes).to_hex().as_str());
     result["search_index_blake3"] = json!(blake3::hash(&search_index_bytes).to_hex().as_str());
+    result["summary_blake3"] = json!(blake3::hash(&summary_bytes).to_hex().as_str());
+
+    if eval.valid {
+        finish(&root, &mut result, "completed", None, 0)
+    } else {
+        finish(&root, &mut result, "invalid", eval.primary_issue, 1)
+    }
+}
+
+// r[impl tracelab.factory-health-capture.default-off]
+fn request_factory_capture(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let mut enable_capture = false;
+    let mut input_path: Option<OsString> = None;
+    let mut input_digest: Option<OsString> = None;
+    let mut out_path: Option<OsString> = None;
+
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("--enable-capture") => {
+                if enable_capture {
+                    return Err("duplicate --enable-capture flag".into());
+                }
+                enable_capture = true;
+            }
+            Some("--input") => {
+                if input_path.is_some() {
+                    return Err("duplicate --input flag".into());
+                }
+                input_path = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--input-b3") => {
+                if input_digest.is_some() {
+                    return Err("duplicate --input-b3 flag".into());
+                }
+                input_digest = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--out") => {
+                if out_path.is_some() {
+                    return Err("duplicate --out flag".into());
+                }
+                out_path = Some(args.next().ok_or(USAGE)?);
+            }
+            _ => return Err(USAGE.into()),
+        }
+    }
+
+    let out = out_path.ok_or(USAGE)?;
+    if !enable_capture {
+        DirBuilder::new().mode(0o700).create(&out)?;
+        let root = Path::new(&out).canonicalize()?;
+        let mut result = json!({
+            "schema": "trace-lab.factory-health-capture-run.v1",
+            "default_off": true,
+            "capture_enabled": false,
+            "production_capture_enabled": false,
+            "captured_runs": 0,
+            "retained_bodies": 0,
+            "scope": "default-off coding-agent capture; pass --enable-capture to opt in for a bounded local run"
+        });
+        return finish(&root, &mut result, "capture-disabled", None, 0);
+    }
+
+    let (input_bytes, input_source) = match &input_path {
+        Some(path) => (
+            read_bounded_regular_file(path, factory::FACTORY_INPUT_MAX_BYTES)?,
+            "file",
+        ),
+        None => (
+            factory::DEFAULT_FACTORY_FIXTURE.to_vec(),
+            "embedded-default",
+        ),
+    };
+    let actual_digest = blake3::hash(&input_bytes);
+    if let Some(expected) = &input_digest {
+        matches_digest(expected, actual_digest)?;
+    }
+
+    DirBuilder::new().mode(0o700).create(&out)?;
+    let root = Path::new(&out).canonicalize()?;
+
+    let mut result = json!({
+        "schema": "trace-lab.factory-health-capture-run.v1",
+        "input_source": input_source,
+        "input_blake3": actual_digest.to_hex().as_str(),
+        "input_bytes": input_bytes.len(),
+        "default_off": true,
+        "capture_enabled": true,
+        "production_capture_enabled": false,
+        "scope": "bounded opt-in local coding-agent capture and non-gating factory-health report; separate from trace-lab#1, trace-lab#3, and kiln#56/#91"
+    });
+
+    let bundle = match factory::parse_bundle(&input_bytes) {
+        Ok(b) => b,
+        Err(issue) => return finish(&root, &mut result, "input-unsupported", Some(issue), 3),
+    };
+
+    let eval = factory::evaluate(&bundle);
+    let store_bytes = serde_json::to_vec_pretty(&eval.retained_store_json())?;
+    let health_bytes = serde_json::to_vec_pretty(&eval.factory_health_json())?;
+    let summary_bytes = eval.render_summary_md().into_bytes();
+
+    for artifact in [&store_bytes, &health_bytes, &summary_bytes] {
+        common::assert_no_home_leak(artifact)?;
+    }
+
+    std::fs::write(root.join("retained_store.json"), &store_bytes)?;
+    std::fs::write(root.join("factory_health.json"), &health_bytes)?;
+    std::fs::write(root.join("summary.md"), &summary_bytes)?;
+
+    result["experiment_id"] = json!(eval.experiment_id);
+    result["default_off"] = json!(eval.default_off);
+    result["production_capture_enabled"] = json!(eval.production_capture_enabled);
+    result["captured_runs"] = json!(eval.total_runs);
+    result["retained_bodies"] = json!(eval.retained_entries.len());
+    result["round_trip_verified"] = json!(eval.round_trip_verified);
+    result["round_trip_mismatches"] = json!(eval.round_trip_mismatches);
+    result["total_redactions"] = json!(eval.total_redactions.total());
+    result["unredacted_leak_count"] = json!(eval.unredacted_leak_count);
+    result["retained_store_blake3"] = json!(blake3::hash(&store_bytes).to_hex().as_str());
+    result["factory_health_blake3"] = json!(blake3::hash(&health_bytes).to_hex().as_str());
+    result["summary_blake3"] = json!(blake3::hash(&summary_bytes).to_hex().as_str());
+
+    if eval.valid {
+        finish(&root, &mut result, "completed", None, 0)
+    } else {
+        finish(&root, &mut result, "invalid", eval.primary_issue, 1)
+    }
+}
+
+// r[impl tracelab.otel-store-benchmark.search-latency]
+fn request_otel_benchmark(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let mut input_path: Option<OsString> = None;
+    let mut input_digest: Option<OsString> = None;
+    let mut out_path: Option<OsString> = None;
+
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("--input") => {
+                if input_path.is_some() {
+                    return Err("duplicate --input flag".into());
+                }
+                input_path = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--input-b3") => {
+                if input_digest.is_some() {
+                    return Err("duplicate --input-b3 flag".into());
+                }
+                input_digest = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--out") => {
+                if out_path.is_some() {
+                    return Err("duplicate --out flag".into());
+                }
+                out_path = Some(args.next().ok_or(USAGE)?);
+            }
+            _ => return Err(USAGE.into()),
+        }
+    }
+
+    let out = out_path.ok_or(USAGE)?;
+    let (input_bytes, input_source) = match &input_path {
+        Some(path) => (
+            read_bounded_regular_file(path, otel::OTEL_INPUT_MAX_BYTES)?,
+            "file",
+        ),
+        None => (otel::DEFAULT_OTEL_FIXTURE.to_vec(), "embedded-default"),
+    };
+    let actual_digest = blake3::hash(&input_bytes);
+    if let Some(expected) = &input_digest {
+        matches_digest(expected, actual_digest)?;
+    }
+
+    DirBuilder::new().mode(0o700).create(&out)?;
+    let root = Path::new(&out).canonicalize()?;
+
+    let mut result = json!({
+        "schema": "trace-lab.otel-store-benchmark-run.v1",
+        "input_source": input_source,
+        "input_blake3": actual_digest.to_hex().as_str(),
+        "input_bytes": input_bytes.len(),
+        "default_off": true,
+        "production_capture_enabled": false,
+        "hosted_saas_used": false,
+        "scope": "bounded default-off local self-hosted OTel GenAI store and Layout A vs Layout B storage benchmark; zero hosted SaaS"
+    });
+
+    let bundle = match otel::parse_bundle(&input_bytes) {
+        Ok(b) => b,
+        Err(issue) => return finish(&root, &mut result, "input-unsupported", Some(issue), 3),
+    };
+
+    let eval = otel::evaluate(&bundle);
+    let report_bytes = serde_json::to_vec_pretty(&eval.report_json())?;
+    let spans_bytes = serde_json::to_vec_pretty(&eval.otlp_spans_json)?;
+    let layout_b_bytes = serde_json::to_vec_pretty(&eval.layout_b_manifest_json)?;
+    let summary_bytes = eval.render_summary_md().into_bytes();
+
+    for artifact in [&report_bytes, &spans_bytes, &layout_b_bytes, &summary_bytes] {
+        common::assert_no_home_leak(artifact)?;
+    }
+
+    std::fs::write(root.join("otel_benchmark.json"), &report_bytes)?;
+    std::fs::write(root.join("otlp_spans.json"), &spans_bytes)?;
+    std::fs::write(root.join("layout_b_manifest.json"), &layout_b_bytes)?;
+    std::fs::write(root.join("summary.md"), &summary_bytes)?;
+
+    result["experiment_id"] = json!(eval.experiment_id);
+    result["default_off"] = json!(eval.default_off);
+    result["production_capture_enabled"] = json!(eval.production_capture_enabled);
+    result["hosted_saas_used"] = json!(eval.hosted_saas_used);
+    result["target_store"] = json!(eval.target_store);
+    result["semantic_conventions_genai_rev"] = json!(eval.semantic_conventions_genai_rev);
+    result["spans_exported"] = json!(eval.spans_exported);
+    result["spans_ingested"] = json!(eval.spans_ingested);
+    result["spans_dropped"] = json!(eval.spans_dropped);
+    result["truncated_records_count"] = json!(eval.truncated_records.len());
+    result["issue_1_full_trial_bodies_recoverable"] =
+        json!(eval.issue_1_full_trial_bodies_recoverable);
+    result["raw_ratio_a_over_b"] = json!(eval.raw_ratio_a_over_b);
+    result["compressed_ratio_a_over_b"] = json!(eval.compressed_ratio_a_over_b);
+    result["calls_rebuilt_exact"] = json!(eval.calls_rebuilt_exact);
+    result["calls_checked_for_rebuild"] = json!(eval.calls_checked_for_rebuild);
+    result["otel_benchmark_blake3"] = json!(blake3::hash(&report_bytes).to_hex().as_str());
+    result["otlp_spans_blake3"] = json!(blake3::hash(&spans_bytes).to_hex().as_str());
+    result["layout_b_manifest_blake3"] = json!(blake3::hash(&layout_b_bytes).to_hex().as_str());
+    result["summary_blake3"] = json!(blake3::hash(&summary_bytes).to_hex().as_str());
+
+    if eval.valid {
+        finish(&root, &mut result, "completed", None, 0)
+    } else {
+        finish(&root, &mut result, "invalid", eval.primary_issue, 1)
+    }
+}
+
+// r[impl tracelab.probe-span-join.default-off-protocol]
+fn request_probe_join(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let mut enable_tracing = false;
+    let mut enable_usdt = false;
+    let mut input_path: Option<OsString> = None;
+    let mut input_digest: Option<OsString> = None;
+    let mut out_path: Option<OsString> = None;
+
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("--enable-tracing") => {
+                if enable_tracing {
+                    return Err("duplicate --enable-tracing flag".into());
+                }
+                enable_tracing = true;
+            }
+            Some("--enable-usdt") => {
+                if enable_usdt {
+                    return Err("duplicate --enable-usdt flag".into());
+                }
+                enable_usdt = true;
+            }
+            Some("--input") => {
+                if input_path.is_some() {
+                    return Err("duplicate --input flag".into());
+                }
+                input_path = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--input-b3") => {
+                if input_digest.is_some() {
+                    return Err("duplicate --input-b3 flag".into());
+                }
+                input_digest = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--out") => {
+                if out_path.is_some() {
+                    return Err("duplicate --out flag".into());
+                }
+                out_path = Some(args.next().ok_or(USAGE)?);
+            }
+            _ => return Err(USAGE.into()),
+        }
+    }
+
+    let out = out_path.ok_or(USAGE)?;
+    if !enable_tracing && !enable_usdt {
+        DirBuilder::new().mode(0o700).create(&out)?;
+        let root = Path::new(&out).canonicalize()?;
+        let mut result = json!({
+            "schema": "trace-lab.probe-span-join-run.v1",
+            "default_off": true,
+            "tracing_export_enabled": false,
+            "usdt_probes_enabled": false,
+            "production_capture_enabled": false,
+            "scope": "default-off tracing/USDT probe joiner; pass --enable-tracing (no-root) and/or --enable-usdt to run"
+        });
+        return finish(&root, &mut result, "capture-disabled", None, 0);
+    }
+
+    let (input_bytes, input_source) = match &input_path {
+        Some(path) => (
+            read_bounded_regular_file(path, probe_join::PROBE_JOIN_INPUT_MAX_BYTES)?,
+            "file",
+        ),
+        None => (
+            probe_join::DEFAULT_PROBE_JOIN_FIXTURE.to_vec(),
+            "embedded-default",
+        ),
+    };
+    let actual_digest = blake3::hash(&input_bytes);
+    if let Some(expected) = &input_digest {
+        matches_digest(expected, actual_digest)?;
+    }
+
+    DirBuilder::new().mode(0o700).create(&out)?;
+    let root = Path::new(&out).canonicalize()?;
+
+    let mut result = json!({
+        "schema": "trace-lab.probe-span-join-run.v1",
+        "input_source": input_source,
+        "input_blake3": actual_digest.to_hex().as_str(),
+        "input_bytes": input_bytes.len(),
+        "default_off": true,
+        "tracing_export_enabled": enable_tracing,
+        "usdt_probes_enabled": enable_usdt,
+        "production_capture_enabled": false,
+        "scope": "bounded default-off Rust tracing span and optional USDT/bpftrace probe join over shared (run_id, step_id)"
+    });
+
+    let bundle = match probe_join::parse_bundle(&input_bytes) {
+        Ok(b) => b,
+        Err(issue) => return finish(&root, &mut result, "input-unsupported", Some(issue), 3),
+    };
+
+    let eval = probe_join::evaluate(
+        &bundle,
+        probe_join::JoinFlags {
+            enable_tracing,
+            enable_usdt,
+        },
+    );
+    let report_bytes = serde_json::to_vec_pretty(&eval.report_json())?;
+    let trace_bytes = serde_json::to_vec_pretty(&eval.perfetto_trace_json)?;
+    let summary_bytes = eval.render_summary_md().into_bytes();
+
+    for artifact in [&report_bytes, &trace_bytes, &summary_bytes] {
+        common::assert_no_home_leak(artifact)?;
+    }
+
+    std::fs::write(root.join("join_report.json"), &report_bytes)?;
+    std::fs::write(root.join("tracing_spans.pftrace.json"), &trace_bytes)?;
+    std::fs::write(root.join("summary.md"), &summary_bytes)?;
+
+    result["experiment_id"] = json!(eval.experiment_id);
+    result["workload_name"] = json!(eval.workload_name);
+    result["usdt_active"] = json!(eval.usdt_active);
+    result["usdt_status"] = json!(eval.usdt_status);
+    result["join_correctness_passed"] = json!(eval.join_correctness_passed);
+    result["join_completeness_rate"] = json!(eval.join_completeness_rate);
+    result["tracing_conservation_exact"] = json!(eval.tracing_conservation_exact);
+    result["usdt_conservation_exact"] = json!(eval.usdt_conservation_exact);
+    result["join_report_blake3"] = json!(blake3::hash(&report_bytes).to_hex().as_str());
+    result["tracing_spans_blake3"] = json!(blake3::hash(&trace_bytes).to_hex().as_str());
+    result["summary_blake3"] = json!(blake3::hash(&summary_bytes).to_hex().as_str());
+
+    if eval.valid {
+        finish(&root, &mut result, "completed", None, 0)
+    } else {
+        finish(&root, &mut result, "invalid", eval.primary_issue, 1)
+    }
+}
+
+// r[impl tracelab.perfetto-browse-compare.export]
+fn request_perfetto_compare(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let mut enable_export = false;
+    let mut input_path: Option<OsString> = None;
+    let mut input_digest: Option<OsString> = None;
+    let mut out_path: Option<OsString> = None;
+
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("--enable-export") => {
+                if enable_export {
+                    return Err("duplicate --enable-export flag".into());
+                }
+                enable_export = true;
+            }
+            Some("--input") => {
+                if input_path.is_some() {
+                    return Err("duplicate --input flag".into());
+                }
+                input_path = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--input-b3") => {
+                if input_digest.is_some() {
+                    return Err("duplicate --input-b3 flag".into());
+                }
+                input_digest = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--out") => {
+                if out_path.is_some() {
+                    return Err("duplicate --out flag".into());
+                }
+                out_path = Some(args.next().ok_or(USAGE)?);
+            }
+            _ => return Err(USAGE.into()),
+        }
+    }
+
+    let out = out_path.ok_or(USAGE)?;
+    if !enable_export {
+        DirBuilder::new().mode(0o700).create(&out)?;
+        let root = Path::new(&out).canonicalize()?;
+        let mut result = json!({
+            "schema": "trace-lab.perfetto-browse-compare-run.v1",
+            "default_off": true,
+            "exporter_enabled": false,
+            "hosted_upload_required": false,
+            "scope": "default-off local Perfetto trace exporter and browse-surface comparison; pass --enable-export to run"
+        });
+        return finish(&root, &mut result, "export-disabled", None, 0);
+    }
+
+    let (input_bytes, input_source) = match &input_path {
+        Some(path) => (
+            read_bounded_regular_file(path, perfetto::PERFETTO_INPUT_MAX_BYTES)?,
+            "file",
+        ),
+        None => (
+            perfetto::DEFAULT_PERFETTO_FIXTURE.to_vec(),
+            "embedded-default",
+        ),
+    };
+    let actual_digest = blake3::hash(&input_bytes);
+    if let Some(expected) = &input_digest {
+        matches_digest(expected, actual_digest)?;
+    }
+
+    DirBuilder::new().mode(0o700).create(&out)?;
+    let root = Path::new(&out).canonicalize()?;
+
+    let mut result = json!({
+        "schema": "trace-lab.perfetto-browse-compare-run.v1",
+        "input_source": input_source,
+        "input_blake3": actual_digest.to_hex().as_str(),
+        "input_bytes": input_bytes.len(),
+        "default_off": true,
+        "exporter_enabled": true,
+        "hosted_upload_required": false,
+        "scope": "bounded local Perfetto-format browse view export and comparison against self-hosted Phoenix (#3) and CLI/JSONL; zero cloud upload"
+    });
+
+    let bundle = match perfetto::parse_bundle(&input_bytes) {
+        Ok(b) => b,
+        Err(issue) => return finish(&root, &mut result, "input-unsupported", Some(issue), 3),
+    };
+
+    let eval = perfetto::evaluate(&bundle);
+    let report_bytes = serde_json::to_vec_pretty(&eval.report_json())?;
+    let trace_bytes = eval.perfetto_trace_bytes.clone();
+    let summary_bytes = eval.render_summary_md().into_bytes();
+
+    for artifact in [&report_bytes, &trace_bytes, &summary_bytes] {
+        common::assert_no_home_leak(artifact)?;
+    }
+
+    std::fs::write(root.join("browse_comparison.json"), &report_bytes)?;
+    std::fs::write(root.join("trace.perfetto.json"), &trace_bytes)?;
+    std::fs::write(root.join("summary.md"), &summary_bytes)?;
+
+    result["experiment_id"] = json!(eval.experiment_id);
+    result["run_id"] = json!(eval.run_id);
+    result["known_failed_step_id"] = json!(eval.known_failed_step_id);
+    result["trace_event_schema_valid"] = json!(eval.trace_event_schema_valid);
+    result["failed_step_locatable_in_perfetto"] = json!(eval.failed_step_locatable_in_perfetto);
+    result["perfetto_on_disk_bytes"] = json!(eval.perfetto_on_disk_bytes);
+    result["browse_comparison_blake3"] = json!(blake3::hash(&report_bytes).to_hex().as_str());
+    result["trace_perfetto_blake3"] = json!(blake3::hash(&trace_bytes).to_hex().as_str());
     result["summary_blake3"] = json!(blake3::hash(&summary_bytes).to_hex().as_str());
 
     if eval.valid {

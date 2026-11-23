@@ -1,0 +1,67 @@
+{
+  "schema": "trace-lab.factory-health-capture-bundle.v1",
+  "experiment_id": "factory-health-capture-v1-partial-telemetry",
+  "default_off": true,
+  "production_capture_enabled": false,
+  "kiln_receipt_scope_preserved": true,
+  "pinned_commits": {
+    "rsi_lab": "7a4090bc",
+    "animus": "365b0ee6",
+    "trace_lab": "880bcdb1"
+  },
+  "runs": [
+    {
+      "run_id": "run-partial-001",
+      "source_kind": "rsi_lab_jsonl",
+      "source_commit": "7a4090bc",
+      "outcome": "merged",
+      "attempt_receipt_ref": null,
+      "tags": ["missing-receipt"],
+      "ideation_ts_ms": null,
+      "run_start_ts_ms": 1763820000000,
+      "merge_ts_ms": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "human_review_minutes": null,
+      "incident_audit_present": false,
+      "incidents": [],
+      "baseline_runtime_ms": 9500,
+      "capture_runtime_ms": 9680,
+      "truncation_note": "merge receipt unavailable; telemetry incomplete",
+      "body": {
+        "trial_id": "trial-partial-001",
+        "messages": [
+          {"role": "user", "content": "Backfill deterministic JSON parser unit test."},
+          {"role": "assistant", "content": "Added unit test and verified offline lockfile check."}
+        ]
+      }
+    },
+    {
+      "run_id": "run-partial-002",
+      "source_kind": "animus_session_export",
+      "source_commit": "365b0ee6",
+      "outcome": "open",
+      "attempt_receipt_ref": "kiln-receipt:att-partial-002",
+      "tags": ["open"],
+      "ideation_ts_ms": 1763821000000,
+      "run_start_ts_ms": 1763821400000,
+      "merge_ts_ms": null,
+      "input_tokens": 11000,
+      "output_tokens": 2400,
+      "human_review_minutes": 6,
+      "incident_audit_present": true,
+      "incidents": [],
+      "baseline_runtime_ms": 7400,
+      "capture_runtime_ms": 7550,
+      "truncation_note": "run still open; merge timestamp absent",
+      "body": {
+        "session_snapshot_id": "snap-partial-002",
+        "export_format": "supervised",
+        "messages": [
+          {"role": "user", "content": "Draft schema validator for local store."},
+          {"role": "assistant", "content": "PR opened and awaiting review."}
+        ]
+      }
+    }
+  ]
+}

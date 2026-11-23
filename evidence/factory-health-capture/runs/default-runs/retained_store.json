@@ -1,0 +1,579 @@
+{
+  "admitted_formats": [
+    "rsi_lab_jsonl",
+    "rsi_lab_harbor_receipt",
+    "animus_session_export"
+  ],
+  "capture_enabled": true,
+  "default_off": true,
+  "entries": [
+    {
+      "attempt_receipt_ref": "kiln-receipt:att-005",
+      "outcome": "merged",
+      "raw_body_bytes": 275,
+      "redacted_body_bytes": 275,
+      "redactions": {
+        "path_redactions": 0,
+        "pii_redactions": 0,
+        "secret_redactions": 0,
+        "total_redactions": 0
+      },
+      "retained_body": {
+        "export_format": "supervised",
+        "messages": [
+          {
+            "content": "Add capability-scoped session journal checksum test.",
+            "role": "user"
+          },
+          {
+            "content": "Implemented BLAKE3 journal entry verification with default redaction.",
+            "role": "assistant"
+          }
+        ],
+        "session_snapshot_id": "snap-animus-factory-005"
+      },
+      "retained_body_blake3": "e5350138f471769950e2467f3f8b0fd302bf3dbc323ed27fc0acb843dadf07b9",
+      "round_trip_lossless": true,
+      "run_id": "run-animus-005",
+      "source_commit": "365b0ee6",
+      "source_kind": "animus_session_export",
+      "tags": [
+        "animus",
+        "redacted",
+        "merged"
+      ],
+      "truncation_note": "default animus export redaction stays in force"
+    },
+    {
+      "attempt_receipt_ref": null,
+      "outcome": "abandoned",
+      "raw_body_bytes": 261,
+      "redacted_body_bytes": 261,
+      "redactions": {
+        "path_redactions": 0,
+        "pii_redactions": 0,
+        "secret_redactions": 0,
+        "total_redactions": 0
+      },
+      "retained_body": {
+        "export_format": "supervised",
+        "messages": [
+          {
+            "content": "Explore speculative refactor of trace index serialization.",
+            "role": "user"
+          },
+          {
+            "content": "Refactor paused; superseded by smaller scoped PR.",
+            "role": "assistant"
+          }
+        ],
+        "session_snapshot_id": "snap-animus-factory-006"
+      },
+      "retained_body_blake3": "f8bfc230bc1503f9ebd3f2d3cf04b9f824f3364b94640aae51295e006d2cc050",
+      "round_trip_lossless": true,
+      "run_id": "run-animus-006",
+      "source_commit": "365b0ee6",
+      "source_kind": "animus_session_export",
+      "tags": [
+        "animus",
+        "abandoned"
+      ],
+      "truncation_note": "admitted animus export lacked token counters and incident audit linkage"
+    },
+    {
+      "attempt_receipt_ref": "kiln-receipt:att-003",
+      "outcome": "merged",
+      "raw_body_bytes": 193,
+      "redacted_body_bytes": 193,
+      "redactions": {
+        "path_redactions": 0,
+        "pii_redactions": 0,
+        "secret_redactions": 0,
+        "total_redactions": 0
+      },
+      "retained_body": {
+        "harbor_receipt": {
+          "teacher_calls": 1,
+          "trial_end_reason": "verified_pass",
+          "wall_time_ms": 11800
+        },
+        "summary": "Repaired bounded digest verification error path.",
+        "trial_id": "trial-harbor-factory-003"
+      },
+      "retained_body_blake3": "baea4976f7911835073d602793056b85ab67cfb1aed45437c4343fbff857ef0a",
+      "round_trip_lossless": true,
+      "run_id": "run-harbor-003",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_harbor_receipt",
+      "tags": [
+        "harbor",
+        "merged"
+      ],
+      "truncation_note": "harbor receipt retained verbatim; no ideation ticket timestamp attached"
+    },
+    {
+      "attempt_receipt_ref": "kiln-receipt:att-004",
+      "outcome": "failed",
+      "raw_body_bytes": 205,
+      "redacted_body_bytes": 205,
+      "redactions": {
+        "path_redactions": 0,
+        "pii_redactions": 0,
+        "secret_redactions": 0,
+        "total_redactions": 0
+      },
+      "retained_body": {
+        "harbor_receipt": {
+          "teacher_calls": 2,
+          "trial_end_reason": "token_budget_timeout",
+          "wall_time_ms": 28400
+        },
+        "summary": "Exhausted token cap before emitting valid patch diff.",
+        "trial_id": "trial-harbor-factory-004"
+      },
+      "retained_body_blake3": "f7b6f26c622e4b6220c8d42c277dc3f613a8fba3f83fa625f74f84aaf3388b03",
+      "round_trip_lossless": true,
+      "run_id": "run-harbor-004",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_harbor_receipt",
+      "tags": [
+        "harbor",
+        "timeout",
+        "failed"
+      ],
+      "truncation_note": "harbor receipt retained verbatim; teacher prompt/reply omitted"
+    },
+    {
+      "attempt_receipt_ref": "kiln-receipt:att-001",
+      "outcome": "merged",
+      "raw_body_bytes": 288,
+      "redacted_body_bytes": 288,
+      "redactions": {
+        "path_redactions": 0,
+        "pii_redactions": 0,
+        "secret_redactions": 0,
+        "total_redactions": 0
+      },
+      "retained_body": {
+        "messages": [
+          {
+            "content": "Fix defer_decision_for_local_tool race and add regression test.",
+            "role": "user"
+          },
+          {
+            "content": "Patched decision deferral gate and verified zero stale drops.",
+            "role": "assistant"
+          }
+        ],
+        "tool_calls": [
+          "read_file",
+          "edit_file",
+          "cargo_test"
+        ],
+        "trial_id": "trial-rsi-factory-001"
+      },
+      "retained_body_blake3": "e213192e4251cd5873b0156f7080ca5d7d3f4929ce6716703a51ba98fc1bee68",
+      "round_trip_lossless": true,
+      "run_id": "run-rsi-001",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_jsonl",
+      "tags": [
+        "swarm-decision",
+        "merged"
+      ],
+      "truncation_note": "rsi-lab max_event_bytes respected; shell stdout omitted per TRACE_FORMAT.md"
+    },
+    {
+      "attempt_receipt_ref": "kiln-receipt:att-002",
+      "outcome": "merged",
+      "raw_body_bytes": 347,
+      "redacted_body_bytes": 328,
+      "redactions": {
+        "path_redactions": 0,
+        "pii_redactions": 1,
+        "secret_redactions": 1,
+        "total_redactions": 2
+      },
+      "retained_body": {
+        "messages": [
+          {
+            "content": "Verify quorum read acknowledger correlation for leader checkpoint.",
+            "role": "user"
+          },
+          {
+            "content": "Added guard-control check; auth header Bearer <REDACTED_SECRET> scrubbed on capture.",
+            "role": "assistant"
+          }
+        ],
+        "reviewer_note": "Contact <REDACTED_EMAIL> if flaky timer recurs.",
+        "trial_id": "trial-rsi-factory-002"
+      },
+      "retained_body_blake3": "20b8f821de7982920c97b9d126159684d5680dc4c93f52df6fd8d1442f4c1e77",
+      "round_trip_lossless": true,
+      "run_id": "run-rsi-002",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_jsonl",
+      "tags": [
+        "raft-window",
+        "merged"
+      ],
+      "truncation_note": "rsi-lab max_event_bytes respected; teacher prompt omitted per TRACE_FORMAT.md"
+    }
+  ],
+  "excluded_formats": [
+    "dreamcoder (closed-source proprietary EULA v1.1)",
+    "songe (unreviewed proxy record; deferred)",
+    "skill_distill (unpublished runs/ logs; deferred)"
+  ],
+  "experiment_id": "factory-health-capture-v1-default",
+  "facets": {
+    "by_incident_class": {
+      "ci_flake_retry": [
+        "run-rsi-002"
+      ],
+      "reasoning_budget_exhausted": [
+        "run-harbor-004"
+      ]
+    },
+    "by_outcome": {
+      "abandoned": [
+        "run-animus-006"
+      ],
+      "failed": [
+        "run-harbor-004"
+      ],
+      "merged": [
+        "run-animus-005",
+        "run-harbor-003",
+        "run-rsi-001",
+        "run-rsi-002"
+      ]
+    },
+    "by_source_kind": {
+      "animus_session_export": [
+        "run-animus-005",
+        "run-animus-006"
+      ],
+      "rsi_lab_harbor_receipt": [
+        "run-harbor-003",
+        "run-harbor-004"
+      ],
+      "rsi_lab_jsonl": [
+        "run-rsi-001",
+        "run-rsi-002"
+      ]
+    },
+    "by_tag": {
+      "abandoned": [
+        "run-animus-006"
+      ],
+      "animus": [
+        "run-animus-005",
+        "run-animus-006"
+      ],
+      "failed": [
+        "run-harbor-004"
+      ],
+      "harbor": [
+        "run-harbor-003",
+        "run-harbor-004"
+      ],
+      "merged": [
+        "run-animus-005",
+        "run-harbor-003",
+        "run-rsi-001",
+        "run-rsi-002"
+      ],
+      "raft-window": [
+        "run-rsi-002"
+      ],
+      "redacted": [
+        "run-animus-005"
+      ],
+      "swarm-decision": [
+        "run-rsi-001"
+      ],
+      "timeout": [
+        "run-harbor-004"
+      ]
+    }
+  },
+  "production_capture_enabled": false,
+  "round_trip_mismatches": 0,
+  "round_trip_verified": 6,
+  "schema": "trace-lab.factory-retained-store.v1",
+  "token_index": {
+    "acknowledger": [
+      "run-rsi-002"
+    ],
+    "add": [
+      "run-animus-005",
+      "run-rsi-001"
+    ],
+    "added": [
+      "run-rsi-002"
+    ],
+    "and": [
+      "run-rsi-001"
+    ],
+    "assistant": [
+      "run-animus-005",
+      "run-animus-006",
+      "run-rsi-001",
+      "run-rsi-002"
+    ],
+    "auth": [
+      "run-rsi-002"
+    ],
+    "bearer": [
+      "run-rsi-002"
+    ],
+    "before": [
+      "run-harbor-004"
+    ],
+    "blake3": [
+      "run-animus-005"
+    ],
+    "bounded": [
+      "run-harbor-003"
+    ],
+    "cap": [
+      "run-harbor-004"
+    ],
+    "capability-scoped": [
+      "run-animus-005"
+    ],
+    "capture": [
+      "run-rsi-002"
+    ],
+    "cargo_test": [
+      "run-rsi-001"
+    ],
+    "check": [
+      "run-rsi-002"
+    ],
+    "checkpoint": [
+      "run-rsi-002"
+    ],
+    "checksum": [
+      "run-animus-005"
+    ],
+    "contact": [
+      "run-rsi-002"
+    ],
+    "correlation": [
+      "run-rsi-002"
+    ],
+    "decision": [
+      "run-rsi-001"
+    ],
+    "default": [
+      "run-animus-005"
+    ],
+    "defer_decision_for_local_tool": [
+      "run-rsi-001"
+    ],
+    "deferral": [
+      "run-rsi-001"
+    ],
+    "diff": [
+      "run-harbor-004"
+    ],
+    "digest": [
+      "run-harbor-003"
+    ],
+    "drops": [
+      "run-rsi-001"
+    ],
+    "edit_file": [
+      "run-rsi-001"
+    ],
+    "emitting": [
+      "run-harbor-004"
+    ],
+    "entry": [
+      "run-animus-005"
+    ],
+    "error": [
+      "run-harbor-003"
+    ],
+    "exhausted": [
+      "run-harbor-004"
+    ],
+    "explore": [
+      "run-animus-006"
+    ],
+    "fix": [
+      "run-rsi-001"
+    ],
+    "flaky": [
+      "run-rsi-002"
+    ],
+    "for": [
+      "run-rsi-002"
+    ],
+    "gate": [
+      "run-rsi-001"
+    ],
+    "guard-control": [
+      "run-rsi-002"
+    ],
+    "header": [
+      "run-rsi-002"
+    ],
+    "implemented": [
+      "run-animus-005"
+    ],
+    "index": [
+      "run-animus-006"
+    ],
+    "journal": [
+      "run-animus-005"
+    ],
+    "leader": [
+      "run-rsi-002"
+    ],
+    "patch": [
+      "run-harbor-004"
+    ],
+    "patched": [
+      "run-rsi-001"
+    ],
+    "path": [
+      "run-harbor-003"
+    ],
+    "paused": [
+      "run-animus-006"
+    ],
+    "quorum": [
+      "run-rsi-002"
+    ],
+    "race": [
+      "run-rsi-001"
+    ],
+    "read": [
+      "run-rsi-002"
+    ],
+    "read_file": [
+      "run-rsi-001"
+    ],
+    "recurs": [
+      "run-rsi-002"
+    ],
+    "redacted_email": [
+      "run-rsi-002"
+    ],
+    "redacted_secret": [
+      "run-rsi-002"
+    ],
+    "redaction": [
+      "run-animus-005"
+    ],
+    "refactor": [
+      "run-animus-006"
+    ],
+    "regression": [
+      "run-rsi-001"
+    ],
+    "repaired": [
+      "run-harbor-003"
+    ],
+    "scoped": [
+      "run-animus-006"
+    ],
+    "scrubbed": [
+      "run-rsi-002"
+    ],
+    "serialization": [
+      "run-animus-006"
+    ],
+    "session": [
+      "run-animus-005"
+    ],
+    "smaller": [
+      "run-animus-006"
+    ],
+    "snap-animus-factory-005": [
+      "run-animus-005"
+    ],
+    "snap-animus-factory-006": [
+      "run-animus-006"
+    ],
+    "speculative": [
+      "run-animus-006"
+    ],
+    "stale": [
+      "run-rsi-001"
+    ],
+    "superseded": [
+      "run-animus-006"
+    ],
+    "supervised": [
+      "run-animus-005",
+      "run-animus-006"
+    ],
+    "test": [
+      "run-animus-005",
+      "run-rsi-001"
+    ],
+    "timer": [
+      "run-rsi-002"
+    ],
+    "token": [
+      "run-harbor-004"
+    ],
+    "token_budget_timeout": [
+      "run-harbor-004"
+    ],
+    "trace": [
+      "run-animus-006"
+    ],
+    "trial-harbor-factory-003": [
+      "run-harbor-003"
+    ],
+    "trial-harbor-factory-004": [
+      "run-harbor-004"
+    ],
+    "trial-rsi-factory-001": [
+      "run-rsi-001"
+    ],
+    "trial-rsi-factory-002": [
+      "run-rsi-002"
+    ],
+    "user": [
+      "run-animus-005",
+      "run-animus-006",
+      "run-rsi-001",
+      "run-rsi-002"
+    ],
+    "valid": [
+      "run-harbor-004"
+    ],
+    "verification": [
+      "run-animus-005",
+      "run-harbor-003"
+    ],
+    "verified": [
+      "run-rsi-001"
+    ],
+    "verified_pass": [
+      "run-harbor-003"
+    ],
+    "verify": [
+      "run-rsi-002"
+    ],
+    "with": [
+      "run-animus-005"
+    ],
+    "zero": [
+      "run-rsi-001"
+    ]
+  },
+  "total_redactions": {
+    "path_redactions": 0,
+    "pii_redactions": 1,
+    "secret_redactions": 1,
+    "total_redactions": 2
+  },
+  "unredacted_leak_count": 0
+}

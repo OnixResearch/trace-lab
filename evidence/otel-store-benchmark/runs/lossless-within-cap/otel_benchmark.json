@@ -1,0 +1,141 @@
+{
+  "experiment_id": "otel-store-benchmark-v1-lossless-within-cap",
+  "ingestion_and_fidelity": {
+    "animus_redacted_runs": [],
+    "drop_rate": 0.0,
+    "dropped_fields": [
+      {
+        "field": "environment.shell_stdout",
+        "reason": "omitted by rsi-lab TRACE_FORMAT.md prior to OTel export",
+        "run_id": "otel-lossless-001",
+        "stage": "upstream_rsi_lab_trace_format"
+      },
+      {
+        "field": "teacher.prompt_and_reply",
+        "reason": "omitted by rsi-lab TRACE_FORMAT.md teacher-call logs",
+        "run_id": "otel-lossless-001",
+        "stage": "upstream_rsi_lab_trace_format"
+      }
+    ],
+    "issue_1_full_trial_bodies_recoverable": true,
+    "preserved_fields": [
+      "gen_ai.operation.name",
+      "gen_ai.system",
+      "gen_ai.request.model",
+      "gen_ai.agent.name",
+      "gen_ai.tool.name",
+      "gen_ai.usage.input_tokens",
+      "gen_ai.usage.output_tokens",
+      "gen_ai.output.messages",
+      "trace_lab.run_id",
+      "trace_lab.source_kind",
+      "trace_lab.source_commit",
+      "trace_lab.turn_index",
+      "trace_lab.redacted"
+    ],
+    "spans_dropped": 0,
+    "spans_exported": 2,
+    "spans_ingested": 2,
+    "truncated_records": [],
+    "truncated_records_count": 0
+  },
+  "non_gating_claims": [
+    "Anthropic, Langfuse, Arize Phoenix, Elastic, Dynatrace, and stretchcloud product descriptions are quoted strictly as their claims, not acceptance gates.",
+    "JudgmentLabs claims of 70x storage reduction, 50x less data scanned, and 25-40x faster search are unverified third-party claims and are NOT acceptance targets."
+  ],
+  "policy": {
+    "default_off": true,
+    "hosted_saas_used": false,
+    "production_capture_enabled": false
+  },
+  "primary_issue": null,
+  "schema": "trace-lab.otel-store-benchmark-report.v1",
+  "scope_boundary": "Default-off local self-hosted measurement only; does not alter trace-lab#1 or trace-lab#2 acceptance criteria or make an OTel pipeline a prerequisite.",
+  "search_benchmark": {
+    "hardware_profile": "x86_64-linux NixOS (aspen3, Linux 6.18.60)",
+    "layout_b_latency_us": {
+      "count": 1,
+      "max": 310,
+      "mean": 310.0,
+      "median": 310.0,
+      "min": 310,
+      "p95": 310
+    },
+    "local_jsonl_latency_us": {
+      "count": 1,
+      "max": 420,
+      "mean": 420.0,
+      "median": 420.0,
+      "min": 420,
+      "p95": 420
+    },
+    "queries": [
+      {
+        "hit_count_layout_a": 1,
+        "hit_count_layout_b": 1,
+        "hit_count_local_jsonl": 1,
+        "hit_set_parity": true,
+        "keyword": "truncation",
+        "layout_a_bytes_scanned": 1006,
+        "layout_b_bytes_scanned": 442,
+        "layout_b_latency_us": 310,
+        "local_jsonl_bytes_scanned": 608,
+        "local_jsonl_latency_us": 420,
+        "query_id": "q-01-truncation",
+        "scan_ratio_a_over_b": 2.276,
+        "self_hosted_store_latency_us": 3950
+      }
+    ],
+    "self_hosted_store_latency_us": {
+      "count": 1,
+      "max": 3950,
+      "mean": 3950.0,
+      "median": 3950.0,
+      "min": 3950,
+      "p95": 3950
+    }
+  },
+  "storage_layout_arm": {
+    "calls_checked_for_rebuild": 2,
+    "calls_rebuilt_exact": 2,
+    "compressed_ratio_a_over_b": 0.6475,
+    "compression_algorithm": "pure-rust-lz77-window4096-v1",
+    "compression_round_trip_verified": true,
+    "layout_a_total_compressed_bytes": 529,
+    "layout_a_total_raw_bytes": 1008,
+    "layout_b_total_compressed_bytes": 817,
+    "layout_b_total_raw_bytes": 1453,
+    "layout_b_total_refs": 6,
+    "layout_b_unique_blobs": 4,
+    "local_jsonl_total_compressed_bytes": 417,
+    "local_jsonl_total_raw_bytes": 610,
+    "per_run_storage": [
+      {
+        "compressed_ratio_a_over_b": 0.6475,
+        "layout_a_compressed_bytes": 529,
+        "layout_a_raw_bytes": 1008,
+        "layout_b_compressed_bytes": 817,
+        "layout_b_raw_bytes": 1453,
+        "raw_ratio_a_over_b": 0.6937,
+        "run_id": "otel-lossless-001",
+        "source_kind": "rsi_lab_jsonl",
+        "turn_count": 2
+      }
+    ],
+    "raw_ratio_a_over_b": 0.6937,
+    "rebuild_mismatches": [],
+    "trajectory_store_spec_note": "No public JudgmentLabs TrajectoryStore spec or repository existed on 22 Nov 2026; Layout B is measured independently as a flat-file content-addressed layout."
+  },
+  "store_under_test": {
+    "endpoint": "http://127.0.0.1:3000/api/public/otel",
+    "hardware_profile": "x86_64-linux NixOS (aspen3, Linux 6.18.60)",
+    "native_layout_b_supported": false,
+    "semantic_conventions_genai_rev": "open-telemetry/semantic-conventions-genai@v1.37.0-dev",
+    "store_content_cap_bytes": 65536,
+    "store_version_pin": "langfuse-self-host@v3.28.0",
+    "target_store": "langfuse_self_host",
+    "transport": "otlp_http_only (/api/public/otel; gRPC unsupported)"
+  },
+  "valid": true,
+  "violations": []
+}

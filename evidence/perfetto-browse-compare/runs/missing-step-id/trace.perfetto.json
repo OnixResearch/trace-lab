@@ -1,0 +1,60 @@
+{
+  "displayTimeUnit": "ms",
+  "otherData": {
+    "experiment_id": "perfetto-browse-compare-v1-missing-step-id",
+    "format": "chrome-perfetto-trace-event-json-v1",
+    "local_only": true,
+    "not_build_or_replay_evidence": true,
+    "run_id": "run-missing-step-002"
+  },
+  "traceEvents": [
+    {
+      "args": {
+        "name": "trace-lab-agent-4301"
+      },
+      "name": "process_name",
+      "ph": "M",
+      "pid": 4301,
+      "tid": 0
+    },
+    {
+      "args": {
+        "name": "agent-main"
+      },
+      "name": "thread_name",
+      "ph": "M",
+      "pid": 4301,
+      "tid": 101
+    },
+    {
+      "args": {
+        "failure_class": "tool_stale_drop",
+        "run_id": "run-missing-step-002",
+        "span_id": "sp-m-001",
+        "status": "failed"
+      },
+      "cat": "swarm_core::decision",
+      "dur": 120000,
+      "name": "commit_decision_stale_drop",
+      "ph": "X",
+      "pid": 4301,
+      "tid": 101,
+      "ts": 1000000
+    },
+    {
+      "args": {
+        "failure_class": "tool_stale_drop",
+        "run_id": "run-missing-step-002",
+        "span_id": "sp-m-001",
+        "status": "failed"
+      },
+      "cat": "trace_lab.failure",
+      "name": "FAILED: commit_decision_stale_drop",
+      "ph": "i",
+      "pid": 4301,
+      "s": "t",
+      "tid": 101,
+      "ts": 1120000
+    }
+  ]
+}

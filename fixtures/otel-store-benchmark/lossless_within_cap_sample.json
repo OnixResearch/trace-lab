@@ -1,0 +1,70 @@
+{
+  "schema": "trace-lab.otel-store-benchmark-bundle.v1",
+  "experiment_id": "otel-store-benchmark-v1-lossless-within-cap",
+  "default_off": true,
+  "production_capture_enabled": false,
+  "hosted_saas_used": false,
+  "target_store": "langfuse_self_host",
+  "target_endpoint": "http://127.0.0.1:3000/api/public/otel",
+  "store_version_pin": "langfuse-self-host@v3.28.0",
+  "semantic_conventions_genai_rev": "open-telemetry/semantic-conventions-genai@v1.37.0-dev",
+  "hardware_profile": "x86_64-linux NixOS (aspen3, Linux 6.18.60)",
+  "store_content_cap_bytes": 65536,
+  "store_supports_native_layout_b": false,
+  "store_dropped_attributes": [],
+  "pinned_commits": {
+    "rsi_lab": "7a4090bc",
+    "animus": "365b0ee6",
+    "trace_lab": "880bcdb1"
+  },
+  "runs": [
+    {
+      "run_id": "otel-lossless-001",
+      "source_kind": "rsi_lab_jsonl",
+      "source_commit": "7a4090bc",
+      "agent_name": "swarm-coder",
+      "upstream_shell_stdout_omitted": true,
+      "upstream_teacher_text_omitted": true,
+      "upstream_ingest_truncated": false,
+      "animus_default_redaction": false,
+      "custom_attributes": ["rsi_lab.trial_id"],
+      "turns": [
+        {
+          "turn_index": 0,
+          "operation": "invoke_agent",
+          "model": "local-coder-32b",
+          "tool_name": null,
+          "input_tokens": 310,
+          "output_tokens": 80,
+          "new_messages": [
+            {"role": "user", "kind": "prompt", "content": "Check bounded JSONL ingestion within 64KiB content cap."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Payload fits cleanly under 64KiB limit with zero truncation."},
+          "dropped_by_best_effort_exporter": false
+        },
+        {
+          "turn_index": 1,
+          "operation": "chat",
+          "model": "local-coder-32b",
+          "tool_name": null,
+          "input_tokens": 460,
+          "output_tokens": 90,
+          "new_messages": [
+            {"role": "user", "kind": "prompt", "content": "Verify full trial body recoverability for trace-lab issue 1."}
+          ],
+          "response_message": {"role": "assistant", "kind": "model_response", "content": "Full trial body preserved intact without truncation or span drop."},
+          "dropped_by_best_effort_exporter": false
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "q-01-truncation",
+      "keyword": "truncation",
+      "self_hosted_store_latency_us": 3950,
+      "local_jsonl_latency_us": 420,
+      "layout_b_latency_us": 310
+    }
+  ]
+}

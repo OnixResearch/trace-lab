@@ -1,0 +1,223 @@
+{
+  "blob_digests": [
+    "blake3:08f8fb084e18b15863f84709a87da0c01c626fed869023fbcf95b50026ffcd6f",
+    "blake3:0e3d0c6257fe42ada96ed345bfb379e9c1bc1969eaa25ae62a5202654d8c2c57",
+    "blake3:160f0e11e3bc33d9fc0eab3e9bc9d61c7dee253743d472426893cd7594f75442",
+    "blake3:170992d02f460a0c7b6d4afb94a59b5e843d6876a977d7ff4dd06d7a21e5febb",
+    "blake3:2882c813dbee9bac0b5435e95123a33e6c52be9880ee981c152901a5d4a13763",
+    "blake3:28e12e22ca08014bd05db7f9e8555961870fd760c2fbf09df2586cee2a0268e7",
+    "blake3:297f1d1c07db15c99ce31c2ee635a036256f5ec8ea9d89fe4f51c33e8b9a9e50",
+    "blake3:2f39ca1c3f9d7faaedc4490659ebabc64987d8b78e0625df923935a88312427a",
+    "blake3:516b7465d6dacebae2c72d78ddbe7510ca479fa92eb2de1e9bc18bba9fd123eb",
+    "blake3:517cdebce3b4a6dc2d0611cdaf3348130cdafd595190bd16e20aae2e73a2dd50",
+    "blake3:57a48f9f093397880783e0f14f6a75a9b73c3ddce227c8c55bc31478126f42b9",
+    "blake3:58064b2b0c46483aaa5278e51aea3a93b774877a538ab49fc7e9ef4800ff2b5d",
+    "blake3:6647c84d2d52b81caf79d97b69d9d8430a99e4090d97ad444f6607811fcce478",
+    "blake3:705f8d40f9decb0bb24b470bea13cd27137402885c261c1b44185ec0497f6bd6",
+    "blake3:71c3df4df3d929be25de68706955816563614b9bed04cee1863eff7d0c603ed0",
+    "blake3:74524bb1f2ccb0b37af2d5ef399a372cc9f6fdf03571bb58d284fa17c6b47d26",
+    "blake3:83a53a3e338b0b7ed1a68a28e308273b15be4bf9914aae7f8d20875a196e24cc",
+    "blake3:9ed8a2675add341f9ad451018cbfeb8df258b66ba9fd1cc837deeac389eafa47",
+    "blake3:ac06d4011c0aa6cfae1ff5e03061b0716d74e7f249c46b881b85ba1971f3a02f",
+    "blake3:ad78ae9c45c256a501d6e58c4294b439f339ae1b49dc9cefbe66b2da82b22cfb",
+    "blake3:b6a0898c1b0116fcf382c22ce2b8fe33ab4a07123ee68f854bc1a5e20a546eda",
+    "blake3:b9b25f65de2ba6d5856793af43c8e6c7501d88cc6d89b88a078955adc12dc5dc",
+    "blake3:c27d4398b8126bfd8d44d76b5e4d6fb5fcedabc8c1bbde2b5b90eb2b8f5fe587",
+    "blake3:e4488bfb7842e935302a4c816fe7c14a1fcef2c40c859c763370d55a1fd75434",
+    "blake3:f1fb6ae7dad7ed90c0355279b7a458dbae1a1ad233f130cb413e9c7d1ca7e99b"
+  ],
+  "calls": [
+    {
+      "input_refs": [
+        "blake3:58064b2b0c46483aaa5278e51aea3a93b774877a538ab49fc7e9ef4800ff2b5d"
+      ],
+      "model": "local-coder-32b",
+      "operation": "create_agent",
+      "output_ref": "blake3:74524bb1f2ccb0b37af2d5ef399a372cc9f6fdf03571bb58d284fa17c6b47d26",
+      "run_id": "otel-animus-003",
+      "turn_index": 0
+    },
+    {
+      "input_refs": [
+        "blake3:58064b2b0c46483aaa5278e51aea3a93b774877a538ab49fc7e9ef4800ff2b5d",
+        "blake3:74524bb1f2ccb0b37af2d5ef399a372cc9f6fdf03571bb58d284fa17c6b47d26",
+        "blake3:2f39ca1c3f9d7faaedc4490659ebabc64987d8b78e0625df923935a88312427a"
+      ],
+      "model": "local-coder-32b",
+      "operation": "chat",
+      "output_ref": "blake3:28e12e22ca08014bd05db7f9e8555961870fd760c2fbf09df2586cee2a0268e7",
+      "run_id": "otel-animus-003",
+      "turn_index": 1
+    },
+    {
+      "input_refs": [
+        "blake3:e4488bfb7842e935302a4c816fe7c14a1fcef2c40c859c763370d55a1fd75434"
+      ],
+      "model": "local-coder-32b",
+      "operation": "invoke_workflow",
+      "output_ref": "blake3:b6a0898c1b0116fcf382c22ce2b8fe33ab4a07123ee68f854bc1a5e20a546eda",
+      "run_id": "otel-harbor-002",
+      "turn_index": 0
+    },
+    {
+      "input_refs": [
+        "blake3:e4488bfb7842e935302a4c816fe7c14a1fcef2c40c859c763370d55a1fd75434",
+        "blake3:b6a0898c1b0116fcf382c22ce2b8fe33ab4a07123ee68f854bc1a5e20a546eda",
+        "blake3:2882c813dbee9bac0b5435e95123a33e6c52be9880ee981c152901a5d4a13763"
+      ],
+      "model": "local-coder-32b",
+      "operation": "execute_tool",
+      "output_ref": "blake3:160f0e11e3bc33d9fc0eab3e9bc9d61c7dee253743d472426893cd7594f75442",
+      "run_id": "otel-harbor-002",
+      "turn_index": 1
+    },
+    {
+      "input_refs": [
+        "blake3:170992d02f460a0c7b6d4afb94a59b5e843d6876a977d7ff4dd06d7a21e5febb",
+        "blake3:516b7465d6dacebae2c72d78ddbe7510ca479fa92eb2de1e9bc18bba9fd123eb"
+      ],
+      "model": "local-coder-32b",
+      "operation": "invoke_agent",
+      "output_ref": "blake3:57a48f9f093397880783e0f14f6a75a9b73c3ddce227c8c55bc31478126f42b9",
+      "run_id": "otel-rsi-multi-001",
+      "turn_index": 0
+    },
+    {
+      "input_refs": [
+        "blake3:170992d02f460a0c7b6d4afb94a59b5e843d6876a977d7ff4dd06d7a21e5febb",
+        "blake3:516b7465d6dacebae2c72d78ddbe7510ca479fa92eb2de1e9bc18bba9fd123eb",
+        "blake3:57a48f9f093397880783e0f14f6a75a9b73c3ddce227c8c55bc31478126f42b9",
+        "blake3:297f1d1c07db15c99ce31c2ee635a036256f5ec8ea9d89fe4f51c33e8b9a9e50"
+      ],
+      "model": "local-coder-32b",
+      "operation": "execute_tool",
+      "output_ref": "blake3:ac06d4011c0aa6cfae1ff5e03061b0716d74e7f249c46b881b85ba1971f3a02f",
+      "run_id": "otel-rsi-multi-001",
+      "turn_index": 1
+    },
+    {
+      "input_refs": [
+        "blake3:170992d02f460a0c7b6d4afb94a59b5e843d6876a977d7ff4dd06d7a21e5febb",
+        "blake3:516b7465d6dacebae2c72d78ddbe7510ca479fa92eb2de1e9bc18bba9fd123eb",
+        "blake3:57a48f9f093397880783e0f14f6a75a9b73c3ddce227c8c55bc31478126f42b9",
+        "blake3:297f1d1c07db15c99ce31c2ee635a036256f5ec8ea9d89fe4f51c33e8b9a9e50",
+        "blake3:ac06d4011c0aa6cfae1ff5e03061b0716d74e7f249c46b881b85ba1971f3a02f",
+        "blake3:71c3df4df3d929be25de68706955816563614b9bed04cee1863eff7d0c603ed0"
+      ],
+      "model": "local-coder-32b",
+      "operation": "execute_tool",
+      "output_ref": "blake3:0e3d0c6257fe42ada96ed345bfb379e9c1bc1969eaa25ae62a5202654d8c2c57",
+      "run_id": "otel-rsi-multi-001",
+      "turn_index": 2
+    },
+    {
+      "input_refs": [
+        "blake3:170992d02f460a0c7b6d4afb94a59b5e843d6876a977d7ff4dd06d7a21e5febb",
+        "blake3:516b7465d6dacebae2c72d78ddbe7510ca479fa92eb2de1e9bc18bba9fd123eb",
+        "blake3:57a48f9f093397880783e0f14f6a75a9b73c3ddce227c8c55bc31478126f42b9",
+        "blake3:297f1d1c07db15c99ce31c2ee635a036256f5ec8ea9d89fe4f51c33e8b9a9e50",
+        "blake3:ac06d4011c0aa6cfae1ff5e03061b0716d74e7f249c46b881b85ba1971f3a02f",
+        "blake3:71c3df4df3d929be25de68706955816563614b9bed04cee1863eff7d0c603ed0",
+        "blake3:0e3d0c6257fe42ada96ed345bfb379e9c1bc1969eaa25ae62a5202654d8c2c57",
+        "blake3:08f8fb084e18b15863f84709a87da0c01c626fed869023fbcf95b50026ffcd6f"
+      ],
+      "model": "local-coder-32b",
+      "operation": "chat",
+      "output_ref": "blake3:f1fb6ae7dad7ed90c0355279b7a458dbae1a1ad233f130cb413e9c7d1ca7e99b",
+      "run_id": "otel-rsi-multi-001",
+      "turn_index": 3
+    },
+    {
+      "input_refs": [
+        "blake3:170992d02f460a0c7b6d4afb94a59b5e843d6876a977d7ff4dd06d7a21e5febb",
+        "blake3:516b7465d6dacebae2c72d78ddbe7510ca479fa92eb2de1e9bc18bba9fd123eb",
+        "blake3:57a48f9f093397880783e0f14f6a75a9b73c3ddce227c8c55bc31478126f42b9",
+        "blake3:297f1d1c07db15c99ce31c2ee635a036256f5ec8ea9d89fe4f51c33e8b9a9e50",
+        "blake3:ac06d4011c0aa6cfae1ff5e03061b0716d74e7f249c46b881b85ba1971f3a02f",
+        "blake3:71c3df4df3d929be25de68706955816563614b9bed04cee1863eff7d0c603ed0",
+        "blake3:0e3d0c6257fe42ada96ed345bfb379e9c1bc1969eaa25ae62a5202654d8c2c57",
+        "blake3:08f8fb084e18b15863f84709a87da0c01c626fed869023fbcf95b50026ffcd6f",
+        "blake3:f1fb6ae7dad7ed90c0355279b7a458dbae1a1ad233f130cb413e9c7d1ca7e99b",
+        "blake3:83a53a3e338b0b7ed1a68a28e308273b15be4bf9914aae7f8d20875a196e24cc"
+      ],
+      "model": "local-coder-32b",
+      "operation": "chat",
+      "output_ref": "blake3:b9b25f65de2ba6d5856793af43c8e6c7501d88cc6d89b88a078955adc12dc5dc",
+      "run_id": "otel-rsi-multi-001",
+      "turn_index": 4
+    },
+    {
+      "input_refs": [
+        "blake3:170992d02f460a0c7b6d4afb94a59b5e843d6876a977d7ff4dd06d7a21e5febb",
+        "blake3:516b7465d6dacebae2c72d78ddbe7510ca479fa92eb2de1e9bc18bba9fd123eb",
+        "blake3:57a48f9f093397880783e0f14f6a75a9b73c3ddce227c8c55bc31478126f42b9",
+        "blake3:297f1d1c07db15c99ce31c2ee635a036256f5ec8ea9d89fe4f51c33e8b9a9e50",
+        "blake3:ac06d4011c0aa6cfae1ff5e03061b0716d74e7f249c46b881b85ba1971f3a02f",
+        "blake3:71c3df4df3d929be25de68706955816563614b9bed04cee1863eff7d0c603ed0",
+        "blake3:0e3d0c6257fe42ada96ed345bfb379e9c1bc1969eaa25ae62a5202654d8c2c57",
+        "blake3:08f8fb084e18b15863f84709a87da0c01c626fed869023fbcf95b50026ffcd6f",
+        "blake3:f1fb6ae7dad7ed90c0355279b7a458dbae1a1ad233f130cb413e9c7d1ca7e99b",
+        "blake3:83a53a3e338b0b7ed1a68a28e308273b15be4bf9914aae7f8d20875a196e24cc",
+        "blake3:b9b25f65de2ba6d5856793af43c8e6c7501d88cc6d89b88a078955adc12dc5dc",
+        "blake3:6647c84d2d52b81caf79d97b69d9d8430a99e4090d97ad444f6607811fcce478"
+      ],
+      "model": "local-coder-32b",
+      "operation": "execute_tool",
+      "output_ref": "blake3:9ed8a2675add341f9ad451018cbfeb8df258b66ba9fd1cc837deeac389eafa47",
+      "run_id": "otel-rsi-multi-001",
+      "turn_index": 5
+    },
+    {
+      "input_refs": [
+        "blake3:170992d02f460a0c7b6d4afb94a59b5e843d6876a977d7ff4dd06d7a21e5febb",
+        "blake3:516b7465d6dacebae2c72d78ddbe7510ca479fa92eb2de1e9bc18bba9fd123eb",
+        "blake3:57a48f9f093397880783e0f14f6a75a9b73c3ddce227c8c55bc31478126f42b9",
+        "blake3:297f1d1c07db15c99ce31c2ee635a036256f5ec8ea9d89fe4f51c33e8b9a9e50",
+        "blake3:ac06d4011c0aa6cfae1ff5e03061b0716d74e7f249c46b881b85ba1971f3a02f",
+        "blake3:71c3df4df3d929be25de68706955816563614b9bed04cee1863eff7d0c603ed0",
+        "blake3:0e3d0c6257fe42ada96ed345bfb379e9c1bc1969eaa25ae62a5202654d8c2c57",
+        "blake3:08f8fb084e18b15863f84709a87da0c01c626fed869023fbcf95b50026ffcd6f",
+        "blake3:f1fb6ae7dad7ed90c0355279b7a458dbae1a1ad233f130cb413e9c7d1ca7e99b",
+        "blake3:83a53a3e338b0b7ed1a68a28e308273b15be4bf9914aae7f8d20875a196e24cc",
+        "blake3:b9b25f65de2ba6d5856793af43c8e6c7501d88cc6d89b88a078955adc12dc5dc",
+        "blake3:6647c84d2d52b81caf79d97b69d9d8430a99e4090d97ad444f6607811fcce478",
+        "blake3:9ed8a2675add341f9ad451018cbfeb8df258b66ba9fd1cc837deeac389eafa47",
+        "blake3:c27d4398b8126bfd8d44d76b5e4d6fb5fcedabc8c1bbde2b5b90eb2b8f5fe587"
+      ],
+      "model": "local-coder-32b",
+      "operation": "execute_tool",
+      "output_ref": "blake3:705f8d40f9decb0bb24b470bea13cd27137402885c261c1b44185ec0497f6bd6",
+      "run_id": "otel-rsi-multi-001",
+      "turn_index": 6
+    },
+    {
+      "input_refs": [
+        "blake3:170992d02f460a0c7b6d4afb94a59b5e843d6876a977d7ff4dd06d7a21e5febb",
+        "blake3:516b7465d6dacebae2c72d78ddbe7510ca479fa92eb2de1e9bc18bba9fd123eb",
+        "blake3:57a48f9f093397880783e0f14f6a75a9b73c3ddce227c8c55bc31478126f42b9",
+        "blake3:297f1d1c07db15c99ce31c2ee635a036256f5ec8ea9d89fe4f51c33e8b9a9e50",
+        "blake3:ac06d4011c0aa6cfae1ff5e03061b0716d74e7f249c46b881b85ba1971f3a02f",
+        "blake3:71c3df4df3d929be25de68706955816563614b9bed04cee1863eff7d0c603ed0",
+        "blake3:0e3d0c6257fe42ada96ed345bfb379e9c1bc1969eaa25ae62a5202654d8c2c57",
+        "blake3:08f8fb084e18b15863f84709a87da0c01c626fed869023fbcf95b50026ffcd6f",
+        "blake3:f1fb6ae7dad7ed90c0355279b7a458dbae1a1ad233f130cb413e9c7d1ca7e99b",
+        "blake3:83a53a3e338b0b7ed1a68a28e308273b15be4bf9914aae7f8d20875a196e24cc",
+        "blake3:b9b25f65de2ba6d5856793af43c8e6c7501d88cc6d89b88a078955adc12dc5dc",
+        "blake3:6647c84d2d52b81caf79d97b69d9d8430a99e4090d97ad444f6607811fcce478",
+        "blake3:9ed8a2675add341f9ad451018cbfeb8df258b66ba9fd1cc837deeac389eafa47",
+        "blake3:c27d4398b8126bfd8d44d76b5e4d6fb5fcedabc8c1bbde2b5b90eb2b8f5fe587",
+        "blake3:705f8d40f9decb0bb24b470bea13cd27137402885c261c1b44185ec0497f6bd6",
+        "blake3:ad78ae9c45c256a501d6e58c4294b439f339ae1b49dc9cefbe66b2da82b22cfb"
+      ],
+      "model": "local-coder-32b",
+      "operation": "chat",
+      "output_ref": "blake3:517cdebce3b4a6dc2d0611cdaf3348130cdafd595190bd16e20aae2e73a2dd50",
+      "run_id": "otel-rsi-multi-001",
+      "turn_index": 7
+    }
+  ],
+  "experiment_id": "otel-store-benchmark-v1-default",
+  "schema": "trace-lab.layout-b-content-addressed.v1",
+  "total_references": 92,
+  "unique_blob_count": 25
+}

@@ -1,0 +1,207 @@
+{
+  "admitted_formats": [
+    "rsi_lab_jsonl",
+    "rsi_lab_harbor_receipt",
+    "animus_session_export"
+  ],
+  "capture_enabled": true,
+  "default_off": true,
+  "entries": [
+    {
+      "attempt_receipt_ref": null,
+      "outcome": "merged",
+      "raw_body_bytes": 205,
+      "redacted_body_bytes": 205,
+      "redactions": {
+        "path_redactions": 0,
+        "pii_redactions": 0,
+        "secret_redactions": 0,
+        "total_redactions": 0
+      },
+      "retained_body": {
+        "messages": [
+          {
+            "content": "Backfill deterministic JSON parser unit test.",
+            "role": "user"
+          },
+          {
+            "content": "Added unit test and verified offline lockfile check.",
+            "role": "assistant"
+          }
+        ],
+        "trial_id": "trial-partial-001"
+      },
+      "retained_body_blake3": "ee8ccacfe25e56f29986dbc0112e3129fe702287574cc165f5f168a430e8a1e5",
+      "round_trip_lossless": true,
+      "run_id": "run-partial-001",
+      "source_commit": "7a4090bc",
+      "source_kind": "rsi_lab_jsonl",
+      "tags": [
+        "missing-receipt"
+      ],
+      "truncation_note": "merge receipt unavailable; telemetry incomplete"
+    },
+    {
+      "attempt_receipt_ref": "kiln-receipt:att-partial-002",
+      "outcome": "open",
+      "raw_body_bytes": 216,
+      "redacted_body_bytes": 216,
+      "redactions": {
+        "path_redactions": 0,
+        "pii_redactions": 0,
+        "secret_redactions": 0,
+        "total_redactions": 0
+      },
+      "retained_body": {
+        "export_format": "supervised",
+        "messages": [
+          {
+            "content": "Draft schema validator for local store.",
+            "role": "user"
+          },
+          {
+            "content": "PR opened and awaiting review.",
+            "role": "assistant"
+          }
+        ],
+        "session_snapshot_id": "snap-partial-002"
+      },
+      "retained_body_blake3": "ef30cfee2ad3863877a6842b2f4c4d332507798bb338dd559ea722877e3886d4",
+      "round_trip_lossless": true,
+      "run_id": "run-partial-002",
+      "source_commit": "365b0ee6",
+      "source_kind": "animus_session_export",
+      "tags": [
+        "open"
+      ],
+      "truncation_note": "run still open; merge timestamp absent"
+    }
+  ],
+  "excluded_formats": [
+    "dreamcoder (closed-source proprietary EULA v1.1)",
+    "songe (unreviewed proxy record; deferred)",
+    "skill_distill (unpublished runs/ logs; deferred)"
+  ],
+  "experiment_id": "factory-health-capture-v1-partial-telemetry",
+  "facets": {
+    "by_incident_class": {},
+    "by_outcome": {
+      "merged": [
+        "run-partial-001"
+      ],
+      "open": [
+        "run-partial-002"
+      ]
+    },
+    "by_source_kind": {
+      "animus_session_export": [
+        "run-partial-002"
+      ],
+      "rsi_lab_jsonl": [
+        "run-partial-001"
+      ]
+    },
+    "by_tag": {
+      "missing-receipt": [
+        "run-partial-001"
+      ],
+      "open": [
+        "run-partial-002"
+      ]
+    }
+  },
+  "production_capture_enabled": false,
+  "round_trip_mismatches": 0,
+  "round_trip_verified": 2,
+  "schema": "trace-lab.factory-retained-store.v1",
+  "token_index": {
+    "added": [
+      "run-partial-001"
+    ],
+    "and": [
+      "run-partial-001",
+      "run-partial-002"
+    ],
+    "assistant": [
+      "run-partial-001",
+      "run-partial-002"
+    ],
+    "awaiting": [
+      "run-partial-002"
+    ],
+    "backfill": [
+      "run-partial-001"
+    ],
+    "check": [
+      "run-partial-001"
+    ],
+    "deterministic": [
+      "run-partial-001"
+    ],
+    "draft": [
+      "run-partial-002"
+    ],
+    "for": [
+      "run-partial-002"
+    ],
+    "json": [
+      "run-partial-001"
+    ],
+    "local": [
+      "run-partial-002"
+    ],
+    "lockfile": [
+      "run-partial-001"
+    ],
+    "offline": [
+      "run-partial-001"
+    ],
+    "opened": [
+      "run-partial-002"
+    ],
+    "parser": [
+      "run-partial-001"
+    ],
+    "review": [
+      "run-partial-002"
+    ],
+    "schema": [
+      "run-partial-002"
+    ],
+    "snap-partial-002": [
+      "run-partial-002"
+    ],
+    "store": [
+      "run-partial-002"
+    ],
+    "supervised": [
+      "run-partial-002"
+    ],
+    "test": [
+      "run-partial-001"
+    ],
+    "trial-partial-001": [
+      "run-partial-001"
+    ],
+    "unit": [
+      "run-partial-001"
+    ],
+    "user": [
+      "run-partial-001",
+      "run-partial-002"
+    ],
+    "validator": [
+      "run-partial-002"
+    ],
+    "verified": [
+      "run-partial-001"
+    ]
+  },
+  "total_redactions": {
+    "path_redactions": 0,
+    "pii_redactions": 0,
+    "secret_redactions": 0,
+    "total_redactions": 0
+  },
+  "unredacted_leak_count": 0
+}

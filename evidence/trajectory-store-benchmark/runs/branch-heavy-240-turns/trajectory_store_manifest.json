@@ -1,0 +1,74 @@
+{
+  "branch_forks": [
+    {
+      "child_call_ids": [
+        "traj-branch-heavy-240:turn-0025",
+        "traj-branch-heavy-240:turn-0030"
+      ],
+      "parent_call_id": "traj-branch-heavy-240:turn-0024"
+    },
+    {
+      "child_call_ids": [
+        "traj-branch-heavy-240:turn-0063",
+        "traj-branch-heavy-240:turn-0070"
+      ],
+      "parent_call_id": "traj-branch-heavy-240:turn-0062"
+    },
+    {
+      "child_call_ids": [
+        "traj-branch-heavy-240:turn-0101",
+        "traj-branch-heavy-240:turn-0110"
+      ],
+      "parent_call_id": "traj-branch-heavy-240:turn-0100"
+    },
+    {
+      "child_call_ids": [
+        "traj-branch-heavy-240:turn-0141",
+        "traj-branch-heavy-240:turn-0150"
+      ],
+      "parent_call_id": "traj-branch-heavy-240:turn-0140"
+    },
+    {
+      "child_call_ids": [
+        "traj-branch-heavy-240:turn-0177",
+        "traj-branch-heavy-240:turn-0185"
+      ],
+      "parent_call_id": "traj-branch-heavy-240:turn-0176"
+    },
+    {
+      "child_call_ids": [
+        "traj-branch-heavy-240:turn-0206",
+        "traj-branch-heavy-240:turn-0215"
+      ],
+      "parent_call_id": "traj-branch-heavy-240:turn-0205"
+    }
+  ],
+  "dedup_hits": 34,
+  "experiment_id": "trajectory-store-240-turn-branch-heavy",
+  "links_written": 762,
+  "sample_head_calls": [
+    "traj-branch-heavy-240:turn-0239",
+    "traj-branch-heavy-240:turn-0238",
+    "traj-branch-heavy-240:turn-0237",
+    "traj-branch-heavy-240:turn-0236",
+    "traj-branch-heavy-240:turn-0235",
+    "traj-branch-heavy-240:turn-0234"
+  ],
+  "sample_node_digests": [
+    "blake3:002d1a5b31fda9e86c525f984811798a5eed3e5a702f30a2a389dfd032acd8e2",
+    "blake3:00380f8422971213986bbcb61108983d6ab918aff55fd798fba88b1064649caf",
+    "blake3:00ce51c2d1dfe6e514ecb84c17b448f0bcbafafefa2bd7dc5334b64d32fb8818",
+    "blake3:02b22adf04fdecb1fae3aaa0e79fd0fdb84b2be925e259dd6146526fb25efe8b",
+    "blake3:02c1c0219f15795ca137654299d0ffd5025a18a8ce8c87a8cb244a54cc4c6145",
+    "blake3:03335abaff7375036f87bc4d23a8f3e002bb7daeb4d0d0073087f046131b7b93",
+    "blake3:03f65abb5a26c6b7ff7e5234d36df40fb8b2690632b3f9281b334b7295302321",
+    "blake3:0470b0702fee0e433fc06b0052df99901698406423a174fcdfcf96da34c8db9a",
+    "blake3:054856ef2e166be40daa2e91a10682c364c119d36300ca7171a032fccd2cf33e",
+    "blake3:05c3708841c21f3ef47fa919350c9b82d63431a049d81d0eac629a2c1ebdfa41",
+    "blake3:05db529fd48211d8863c579b72a0d0d3d4919df3ad03cdab854a7696997db44c",
+    "blake3:05e6525429a00542ae36bc087bfa3159694ebb0fe8a997b74f2bd7406883efe3"
+  ],
+  "schema": "trace-lab.trajectory-store-manifest.v1",
+  "total_calls": 240,
+  "unique_node_count": 489
+}

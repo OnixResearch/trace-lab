@@ -8,6 +8,7 @@ mod packed;
 mod perfetto;
 mod probe_join;
 mod swarm_core;
+mod trajectory_store;
 
 use std::ffi::{OsStr, OsString};
 use std::fs::{DirBuilder, File};
@@ -19,7 +20,7 @@ use std::process::ExitCode;
 
 use serde_json::{Value, json};
 
-const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR\n  trace-lab trace-cohort-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab factory-health-capture [--enable-capture] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab otel-store-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab probe-span-join [--enable-tracing] [--enable-usdt] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab perfetto-browse-compare [--enable-export] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR";
+const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR\n  trace-lab trace-cohort-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab factory-health-capture [--enable-capture] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab otel-store-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab probe-span-join [--enable-tracing] [--enable-usdt] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab perfetto-browse-compare [--enable-export] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab compare-trajectory-store [--enable-benchmark] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR";
 const MODEL_MAX_BYTES: usize = 32 * 1024;
 const CONFIG_MAX_BYTES: usize = 4 * 1024;
 const CHECKER_MAX_BYTES: usize = 128 * 1024 * 1024;
@@ -47,6 +48,7 @@ fn request() -> Result<u8> {
         Some("otel-store-benchmark") => request_otel_benchmark(args),
         Some("probe-span-join") => request_probe_join(args),
         Some("perfetto-browse-compare") => request_perfetto_compare(args),
+        Some("compare-trajectory-store") => request_compare_trajectory_store(args),
         _ => Err(USAGE.into()),
     }
 }
@@ -769,6 +771,151 @@ fn request_perfetto_compare(mut args: impl Iterator<Item = OsString>) -> Result<
     result["perfetto_on_disk_bytes"] = json!(eval.perfetto_on_disk_bytes);
     result["browse_comparison_blake3"] = json!(blake3::hash(&report_bytes).to_hex().as_str());
     result["trace_perfetto_blake3"] = json!(blake3::hash(&trace_bytes).to_hex().as_str());
+    result["summary_blake3"] = json!(blake3::hash(&summary_bytes).to_hex().as_str());
+
+    if eval.valid {
+        finish(&root, &mut result, "completed", None, 0)
+    } else {
+        finish(&root, &mut result, "invalid", eval.primary_issue, 1)
+    }
+}
+
+// r[impl tracelab.trajectory-store.default-off]
+// r[impl tracelab.trajectory-store.reconstruction]
+// r[impl tracelab.trajectory-store.search-parity]
+fn request_compare_trajectory_store(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let mut enable_benchmark = false;
+    let mut input_path: Option<OsString> = None;
+    let mut input_digest: Option<OsString> = None;
+    let mut out_path: Option<OsString> = None;
+
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("--enable-benchmark") => {
+                if enable_benchmark {
+                    return Err("duplicate --enable-benchmark flag".into());
+                }
+                enable_benchmark = true;
+            }
+            Some("--input") => {
+                if input_path.is_some() {
+                    return Err("duplicate --input flag".into());
+                }
+                input_path = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--input-b3") => {
+                if input_digest.is_some() {
+                    return Err("duplicate --input-b3 flag".into());
+                }
+                input_digest = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--out") => {
+                if out_path.is_some() {
+                    return Err("duplicate --out flag".into());
+                }
+                out_path = Some(args.next().ok_or(USAGE)?);
+            }
+            _ => return Err(USAGE.into()),
+        }
+    }
+
+    let out = out_path.ok_or(USAGE)?;
+    let config = trajectory_store::TrajectoryStoreConfig {
+        enabled: enable_benchmark,
+        ..trajectory_store::TrajectoryStoreConfig::default()
+    };
+
+    if !config.enabled {
+        DirBuilder::new().mode(0o700).create(&out)?;
+        let root = Path::new(&out).canonicalize()?;
+        let mut result = json!({
+            "schema": "trace-lab.trajectory-store-benchmark-run.v1",
+            "default_off": true,
+            "enabled": false,
+            "production_capture_enabled": false,
+            "hosted_saas_used": false,
+            "total_calls": 0,
+            "reconstructed_calls": 0,
+            "scope": "default-off reference-linked TrajectoryStore benchmark; pass --enable-benchmark to opt in"
+        });
+        return finish(&root, &mut result, "benchmark-disabled", None, 0);
+    }
+
+    let (input_bytes, input_source) = match &input_path {
+        Some(path) => (
+            read_bounded_regular_file(path, trajectory_store::TRAJECTORY_INPUT_MAX_BYTES)?,
+            "file",
+        ),
+        None => (
+            trajectory_store::DEFAULT_TRAJECTORY_FIXTURE.to_vec(),
+            "embedded-default",
+        ),
+    };
+    let actual_digest = blake3::hash(&input_bytes);
+    if let Some(expected) = &input_digest {
+        matches_digest(expected, actual_digest)?;
+    }
+
+    DirBuilder::new().mode(0o700).create(&out)?;
+    let root = Path::new(&out).canonicalize()?;
+
+    let mut result = json!({
+        "schema": "trace-lab.trajectory-store-benchmark-run.v1",
+        "input_source": input_source,
+        "input_blake3": actual_digest.to_hex().as_str(),
+        "input_bytes": input_bytes.len(),
+        "default_off": true,
+        "enabled": true,
+        "production_capture_enabled": false,
+        "hosted_saas_used": false,
+        "scope": "bounded default-off local reference-linked TrajectoryStore vs full-span OTel GenAI and JSONL benchmark on 200+ turn traces"
+    });
+
+    let bundle = match trajectory_store::parse_bundle(&input_bytes) {
+        Ok(b) => b,
+        Err(issue) => return finish(&root, &mut result, "input-unsupported", Some(issue), 3),
+    };
+
+    let eval = trajectory_store::evaluate_with_config(&bundle, &config);
+    let report_bytes = serde_json::to_vec_pretty(&eval.report_json())?;
+    let manifest_bytes = serde_json::to_vec_pretty(&eval.manifest_json)?;
+    let summary_bytes = eval.render_summary_md().into_bytes();
+    let timing_bytes = serde_json::to_vec_pretty(&eval.timing_telemetry_json())?;
+
+    for artifact in [
+        &report_bytes,
+        &manifest_bytes,
+        &summary_bytes,
+        &timing_bytes,
+    ] {
+        common::assert_no_home_leak(artifact)?;
+    }
+
+    std::fs::write(root.join("trajectory_comparison.json"), &report_bytes)?;
+    std::fs::write(root.join("trajectory_store_manifest.json"), &manifest_bytes)?;
+    std::fs::write(root.join("summary.md"), &summary_bytes)?;
+    std::fs::write(root.join("timing_telemetry.json"), &timing_bytes)?;
+
+    result["experiment_id"] = json!(eval.experiment_id);
+    result["default_off"] = json!(eval.default_off);
+    result["production_capture_enabled"] = json!(eval.production_capture_enabled);
+    result["hosted_saas_used"] = json!(eval.hosted_saas_used);
+    result["total_turns"] = json!(eval.total_turns);
+    result["branch_count"] = json!(eval.branch_count);
+    result["total_calls"] = json!(eval.total_calls);
+    result["reconstructed_calls"] = json!(eval.reconstructed_calls);
+    result["sha256_verified_calls"] = json!(eval.sha256_verified_calls);
+    result["mismatch_count"] = json!(eval.mismatch_count);
+    result["otel_raw_bytes"] = json!(eval.otel_raw_bytes);
+    result["jsonl_raw_bytes"] = json!(eval.jsonl_raw_bytes);
+    result["trajectory_store_data_raw_bytes"] = json!(eval.trajectory_store_data_raw_bytes);
+    result["trajectory_store_total_raw_bytes"] = json!(eval.trajectory_store_total_raw_bytes);
+    result["raw_ratio_otel_over_trajectory_store_data"] =
+        json!(eval.raw_ratio_otel_over_trajectory_store_data);
+    result["negative_controls_all_passed"] = json!(eval.negative_controls_all_passed);
+    result["trajectory_comparison_blake3"] = json!(blake3::hash(&report_bytes).to_hex().as_str());
+    result["trajectory_store_manifest_blake3"] =
+        json!(blake3::hash(&manifest_bytes).to_hex().as_str());
     result["summary_blake3"] = json!(blake3::hash(&summary_bytes).to_hex().as_str());
 
     if eval.valid {

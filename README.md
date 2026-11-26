@@ -110,3 +110,14 @@ Default-off local Perfetto-readable Chrome Trace Event JSON exporter (`trace.per
 ```
 
 Omitting `--enable-export` writes `export-disabled` (`exit 0`). Retained runs live under [`evidence/perfetto-browse-compare/verification.md`](evidence/perfetto-browse-compare/verification.md).
+
+## Reference-Linked TrajectoryStore vs OTel GenAI & JSONL (`#7`)
+
+Default-off (`TrajectoryStoreConfig::default().enabled == false`) pure-Rust benchmark extending `#3` for 200+ turn multi-branch trajectories, storing each unique message, tool result, and model response once keyed by BLAKE3 digest with `parent_call_id` ancestor-prefix DAG links, verifying 100% bit-for-bit + SHA-256 prompt reconstruction against full-span OTel GenAI (`0` mismatches), measuring raw and `pure-rust-lz77-window4096-v1` compressed bytes, ingestion overhead, and keyword/substring/Thompson-NFA regex search scan-bytes and latency with exact match-set parity (`timing_telemetry.json` separated from byte-identical deterministic reports), plus executable negative controls for dangling references, corrupted node digests, missing intermediate turns, and default-off enforcement:
+
+```sh
+./target/debug/trace-lab compare-trajectory-store [--enable-benchmark] \
+  [--input fixtures/trajectory-store-benchmark/default_220_turns.json] --out "$new_output_directory"
+```
+
+Omitting `--enable-benchmark` writes `benchmark-disabled` (`exit 0`, zero ingestion). Judgment Labs' claimed ~70x storage and 25–40x speedup figures are logged strictly as non-gating third-party claims. Retained runs live under [`evidence/trajectory-store-benchmark/verification.md`](evidence/trajectory-store-benchmark/verification.md).

@@ -1,0 +1,88 @@
+{
+  "experiment_id": "trajectory-store-220-turn-default",
+  "hardware_profile": "aarch64-linux NixOS (spark-e442)",
+  "ingestion_wall_us": {
+    "jsonl_append_only": 971,
+    "otel_genai_full_span": 186002,
+    "trajectory_store": 41917
+  },
+  "note": "Live wall-clock measurements from this execution; separated from deterministic artifacts to preserve strict 2-run byte-identity.",
+  "queries": [
+    {
+      "jsonl_latency_us": 457,
+      "otel_latency_us": 4976,
+      "query_id": "q-01-kw-quorum",
+      "trajectory_store_latency_us": 150
+    },
+    {
+      "jsonl_latency_us": 370,
+      "otel_latency_us": 17880,
+      "query_id": "q-02-kw-stale-drop",
+      "trajectory_store_latency_us": 90
+    },
+    {
+      "jsonl_latency_us": 347,
+      "otel_latency_us": 19318,
+      "query_id": "q-03-kw-lockfile",
+      "trajectory_store_latency_us": 78
+    },
+    {
+      "jsonl_latency_us": 315,
+      "otel_latency_us": 7087,
+      "query_id": "q-04-sub-branch-alpha",
+      "trajectory_store_latency_us": 434
+    },
+    {
+      "jsonl_latency_us": 211,
+      "otel_latency_us": 18510,
+      "query_id": "q-05-sub-branch-delta",
+      "trajectory_store_latency_us": 267
+    },
+    {
+      "jsonl_latency_us": 374,
+      "otel_latency_us": 68438,
+      "query_id": "q-06-re-err-code",
+      "trajectory_store_latency_us": 126
+    },
+    {
+      "jsonl_latency_us": 379,
+      "otel_latency_us": 28071,
+      "query_id": "q-07-re-patch-ver",
+      "trajectory_store_latency_us": 199
+    },
+    {
+      "jsonl_latency_us": 493,
+      "otel_latency_us": 83523,
+      "query_id": "q-08-re-step-range",
+      "trajectory_store_latency_us": 562
+    }
+  ],
+  "reconstruction_wall_us": 177158,
+  "schema": "trace-lab.trajectory-store-timing.v1",
+  "search_latency_stats_us": {
+    "jsonl_append_only": {
+      "count": 8,
+      "max": 493,
+      "mean": 368.25,
+      "median": 372.0,
+      "min": 211,
+      "p95": 493
+    },
+    "otel_genai_full_span": {
+      "count": 8,
+      "max": 83523,
+      "mean": 30975.38,
+      "median": 18914.0,
+      "min": 4976,
+      "p95": 83523
+    },
+    "trajectory_store": {
+      "count": 8,
+      "max": 562,
+      "mean": 238.25,
+      "median": 174.5,
+      "min": 78,
+      "p95": 562
+    }
+  }
+}

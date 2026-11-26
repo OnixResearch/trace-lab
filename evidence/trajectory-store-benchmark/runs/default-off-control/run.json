@@ -1,0 +1,12 @@
+{
+  "default_off": true,
+  "enabled": false,
+  "hosted_saas_used": false,
+  "issue": null,
+  "production_capture_enabled": false,
+  "reconstructed_calls": 0,
+  "schema": "trace-lab.trajectory-store-benchmark-run.v1",
+  "scope": "default-off reference-linked TrajectoryStore benchmark; pass --enable-benchmark to opt in",
+  "total_calls": 0,
+  "verdict": "benchmark-disabled"
+}

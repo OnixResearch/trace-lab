@@ -1,0 +1,64 @@
+{
+  "experiment_id": "trajectory-store-240-turn-branch-heavy",
+  "hardware_profile": "aarch64-linux NixOS (spark-e442)",
+  "ingestion_wall_us": {
+    "jsonl_append_only": 1011,
+    "otel_genai_full_span": 203567,
+    "trajectory_store": 44949
+  },
+  "note": "Live wall-clock measurements from this execution; separated from deterministic artifacts to preserve strict 2-run byte-identity.",
+  "queries": [
+    {
+      "jsonl_latency_us": 481,
+      "otel_latency_us": 8380,
+      "query_id": "q-01-kw-quarantine",
+      "trajectory_store_latency_us": 157
+    },
+    {
+      "jsonl_latency_us": 472,
+      "otel_latency_us": 29197,
+      "query_id": "q-02-sub-perfetto",
+      "trajectory_store_latency_us": 132
+    },
+    {
+      "jsonl_latency_us": 381,
+      "otel_latency_us": 44970,
+      "query_id": "q-03-re-probe-event",
+      "trajectory_store_latency_us": 198
+    },
+    {
+      "jsonl_latency_us": 2059,
+      "otel_latency_us": 144580,
+      "query_id": "q-04-re-branch-ef",
+      "trajectory_store_latency_us": 1131
+    }
+  ],
+  "reconstruction_wall_us": 194764,
+  "schema": "trace-lab.trajectory-store-timing.v1",
+  "search_latency_stats_us": {
+    "jsonl_append_only": {
+      "count": 4,
+      "max": 2059,
+      "mean": 848.25,
+      "median": 476.5,
+      "min": 381,
+      "p95": 2059
+    },
+    "otel_genai_full_span": {
+      "count": 4,
+      "max": 144580,
+      "mean": 56781.75,
+      "median": 37083.5,
+      "min": 8380,
+      "p95": 144580
+    },
+    "trajectory_store": {
+      "count": 4,
+      "max": 1131,
+      "mean": 404.5,
+      "median": 177.5,
+      "min": 132,
+      "p95": 1131
+    }
+  }
+}

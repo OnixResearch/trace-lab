@@ -1,0 +1,124 @@
+{
+  "schema": "trace-lab.trajectory-store-benchmark-bundle.v1",
+  "experiment_id": "trajectory-store-220-turn-default",
+  "default_off": true,
+  "production_capture_enabled": false,
+  "hosted_saas_used": false,
+  "hardware_profile": "aarch64-linux NixOS (spark-e442)",
+  "pinned_commits": {
+    "rsi_lab": "7a4090bc",
+    "animus": "365b0ee6",
+    "trace_lab": "54ba8577"
+  },
+  "workload_mode": "deterministic_generator",
+  "generator": {
+    "run_id": "traj-long-horizon-220",
+    "model": "local-coder-32b",
+    "turn_count": 220,
+    "seed": 2026112607,
+    "system_prompt": "You are a deterministic coding-agent verifier operating under strict offline lockfile custody, bounded memory scopes, zero host-path leakage, and explicit invariant checking across multi-branch tool trajectories. Preserve every ancestor prompt message, tool output, and model response without truncation or silent repair.",
+    "shared_context_prefix": "Repository contract: cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings, cargo test --locked --all-targets, byte-identical deterministic evidence output under 0o700 directories, and explicit separation of live wall-clock telemetry from deterministic structural manifests.",
+    "repeated_context_snippet": "Invariant reminder: verify ancestor digest integrity, preserve zero /home path leaks across serialized artifacts, and keep third-party performance claims strictly non-gating.",
+    "repeated_context_interval": 10,
+    "branch_forks": [
+      {
+        "fork_turn_index": 45,
+        "parent_turn_index": 40,
+        "branch_id": "branch-alpha",
+        "branch_context": "Explore quorum read-index retry path without altering earlier write acknowledgment."
+      },
+      {
+        "fork_turn_index": 95,
+        "parent_turn_index": 88,
+        "branch_id": "branch-beta",
+        "branch_context": "Investigate stale_decision_drop deferral boundary on local tool completion."
+      },
+      {
+        "fork_turn_index": 145,
+        "parent_turn_index": 135,
+        "branch_id": "branch-gamma",
+        "branch_context": "Audit RFC-8259 duplicate-key rejection and strict UTF-8 path redaction."
+      },
+      {
+        "fork_turn_index": 190,
+        "parent_turn_index": 180,
+        "branch_id": "branch-delta",
+        "branch_context": "Verify LZ77 lossless compression round-trip and SHA-256 prompt reconstruction."
+      }
+    ],
+    "planted_signals": [
+      {
+        "turn_index": 18,
+        "target_field": "new_message",
+        "text": "diagnostic_tag=quorum_read_window patch_verifier_v1 status=ok"
+      },
+      {
+        "turn_index": 52,
+        "target_field": "response_message",
+        "text": "observed err_timeout_409 during branch-alpha replay retry"
+      },
+      {
+        "turn_index": 104,
+        "target_field": "new_message",
+        "text": "stale_decision_drop guard active; lockfile_blake3_verified=true"
+      },
+      {
+        "turn_index": 156,
+        "target_field": "response_message",
+        "text": "err_digest_512 rejected duplicate key; patch_verifier_v2 clean"
+      },
+      {
+        "turn_index": 198,
+        "target_field": "new_message",
+        "text": "quorum_read_window re-verified on branch-delta with patch_verifier_v3"
+      },
+      {
+        "turn_index": 215,
+        "target_field": "response_message",
+        "text": "final audit: lockfile_blake3_verified=true and stale_decision_drop=0"
+      }
+    ]
+  },
+  "queries": [
+    {
+      "query_id": "q-01-kw-quorum",
+      "kind": "keyword",
+      "pattern": "quorum_read_window"
+    },
+    {
+      "query_id": "q-02-kw-stale-drop",
+      "kind": "keyword",
+      "pattern": "stale_decision_drop"
+    },
+    {
+      "query_id": "q-03-kw-lockfile",
+      "kind": "keyword",
+      "pattern": "lockfile_blake3_verified"
+    },
+    {
+      "query_id": "q-04-sub-branch-alpha",
+      "kind": "substring",
+      "pattern": "branch-alpha"
+    },
+    {
+      "query_id": "q-05-sub-branch-delta",
+      "kind": "substring",
+      "pattern": "branch-delta"
+    },
+    {
+      "query_id": "q-06-re-err-code",
+      "kind": "regex",
+      "pattern": "err_(timeout|digest)_[0-9]+"
+    },
+    {
+      "query_id": "q-07-re-patch-ver",
+      "kind": "regex",
+      "pattern": "patch_verifier_v[1-3]"
+    },
+    {
+      "query_id": "q-08-re-step-range",
+      "kind": "regex",
+      "pattern": "step=01(4[5-9]|5[0-5]).*branch-gamma"
+    }
+  ]
+}

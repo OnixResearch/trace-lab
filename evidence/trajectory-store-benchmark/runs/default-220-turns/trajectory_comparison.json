@@ -1,0 +1,242 @@
+{
+  "experiment_id": "trajectory-store-220-turn-default",
+  "ingestion_overhead": {
+    "dedup_hit_rate": 0.0489,
+    "dedup_hits": 23,
+    "index_postings_built": 95950,
+    "index_tokens": 857,
+    "index_trigrams": 4531,
+    "links_written": 689,
+    "total_messages_ingested": 470,
+    "unique_nodes_stored": 447
+  },
+  "negative_controls": {
+    "all_passed": true,
+    "controls": [
+      {
+        "control_id": "default_off_config_enforced",
+        "detail": "TrajectoryStoreConfig::default().enabled == false performs zero capture/ingestion",
+        "expected_outcome": "benchmark-disabled (0 calls ingested)",
+        "observed_outcome": "enabled=false, total_calls=0",
+        "passed": true
+      },
+      {
+        "control_id": "dangling_node_reference_detected",
+        "detail": "Injected missing node digest into call delta_node_ids; reconstruction failed loudly",
+        "expected_outcome": "Err(dangling-node-reference)",
+        "observed_outcome": "Err(dangling-node-reference)",
+        "passed": true
+      },
+      {
+        "control_id": "corrupted_node_digest_detected",
+        "detail": "Tampered 1 message payload without updating content-addressed node_id; BLAKE3 check caught corruption",
+        "expected_outcome": "Err(corrupted-node-digest)",
+        "observed_outcome": "Err(corrupted-node-digest)",
+        "passed": true
+      },
+      {
+        "control_id": "missing_turn_reconstruction_caught",
+        "detail": "Removing an ancestor call breaks lineage reconstruction; dropping a turn message triggers SHA-256 ground-truth mismatch",
+        "expected_outcome": "Err(dangling-parent-call) + sha256_mismatch",
+        "observed_outcome": "missing_ancestor=Err(dangling-parent-call), sha256_mismatch_caught=true",
+        "passed": true
+      }
+    ]
+  },
+  "non_gating_claims": [
+    "Judgment Labs' TrajectoryStore claims (~70x smaller storage and 25-40x faster keyword search on 200+ turn runs; X post 2123879082475831602, 2026-11-20) are recorded strictly as unverified third-party author claims and are NOT lab acceptance gates."
+  ],
+  "policy": {
+    "default_off": true,
+    "enabled": true,
+    "hosted_saas_used": false,
+    "production_capture_enabled": false
+  },
+  "primary_issue": null,
+  "reconstruction_verification": {
+    "blake3_verified_calls": 220,
+    "exact_bit_for_bit_rate": 1.0,
+    "mismatch_count": 0,
+    "reconstructed_calls": 220,
+    "sha256_verified_calls": 220,
+    "total_calls": 220
+  },
+  "schema": "trace-lab.trajectory-store-benchmark-report.v1",
+  "scope_boundary": "Default-off local reference-linked storage benchmark for OnixResearch/trace-lab#7 extending #3; does not alter trace-lab#1 or trace-lab#2 acceptance criteria or require any hosted SaaS.",
+  "search_benchmark": {
+    "all_context_parity": true,
+    "all_origin_parity": true,
+    "queries": [
+      {
+        "context_hit_count": 202,
+        "context_hit_set_parity": true,
+        "jsonl_bytes_scanned": 165520,
+        "jsonl_ops_scanned": 220,
+        "kind": "keyword",
+        "origin_hit_count": 2,
+        "origin_hit_set_parity": true,
+        "otel_bytes_scanned": 11250742,
+        "otel_ops_scanned": 220,
+        "pattern": "quorum_read_window",
+        "query_id": "q-01-kw-quorum",
+        "scan_ratio_jsonl_over_trajectory_store": 232.4719,
+        "scan_ratio_otel_over_trajectory_store": 15801.6039,
+        "trajectory_store_bytes_scanned": 712,
+        "trajectory_store_ops_scanned": 5
+      },
+      {
+        "context_hit_count": 125,
+        "context_hit_set_parity": true,
+        "jsonl_bytes_scanned": 165520,
+        "jsonl_ops_scanned": 220,
+        "kind": "keyword",
+        "origin_hit_count": 3,
+        "origin_hit_set_parity": true,
+        "otel_bytes_scanned": 11250742,
+        "otel_ops_scanned": 220,
+        "pattern": "stale_decision_drop",
+        "query_id": "q-02-kw-stale-drop",
+        "scan_ratio_jsonl_over_trajectory_store": 187.2398,
+        "scan_ratio_otel_over_trajectory_store": 12727.0837,
+        "trajectory_store_bytes_scanned": 884,
+        "trajectory_store_ops_scanned": 7
+      },
+      {
+        "context_hit_count": 116,
+        "context_hit_set_parity": true,
+        "jsonl_bytes_scanned": 165520,
+        "jsonl_ops_scanned": 220,
+        "kind": "keyword",
+        "origin_hit_count": 2,
+        "origin_hit_set_parity": true,
+        "otel_bytes_scanned": 11250742,
+        "otel_ops_scanned": 220,
+        "pattern": "lockfile_blake3_verified",
+        "query_id": "q-03-kw-lockfile",
+        "scan_ratio_jsonl_over_trajectory_store": 236.1198,
+        "scan_ratio_otel_over_trajectory_store": 16049.5606,
+        "trajectory_store_bytes_scanned": 701,
+        "trajectory_store_ops_scanned": 5
+      },
+      {
+        "context_hit_count": 175,
+        "context_hit_set_parity": true,
+        "jsonl_bytes_scanned": 165520,
+        "jsonl_ops_scanned": 220,
+        "kind": "substring",
+        "origin_hit_count": 50,
+        "origin_hit_set_parity": true,
+        "otel_bytes_scanned": 11250742,
+        "otel_ops_scanned": 220,
+        "pattern": "branch-alpha",
+        "query_id": "q-04-sub-branch-alpha",
+        "scan_ratio_jsonl_over_trajectory_store": 4.4061,
+        "scan_ratio_otel_over_trajectory_store": 299.4927,
+        "trajectory_store_bytes_scanned": 37566,
+        "trajectory_store_ops_scanned": 212
+      },
+      {
+        "context_hit_count": 30,
+        "context_hit_set_parity": true,
+        "jsonl_bytes_scanned": 165520,
+        "jsonl_ops_scanned": 220,
+        "kind": "substring",
+        "origin_hit_count": 30,
+        "origin_hit_set_parity": true,
+        "otel_bytes_scanned": 11250742,
+        "otel_ops_scanned": 220,
+        "pattern": "branch-delta",
+        "query_id": "q-05-sub-branch-delta",
+        "scan_ratio_jsonl_over_trajectory_store": 5.8004,
+        "scan_ratio_otel_over_trajectory_store": 394.2649,
+        "trajectory_store_bytes_scanned": 28536,
+        "trajectory_store_ops_scanned": 132
+      },
+      {
+        "context_hit_count": 168,
+        "context_hit_set_parity": true,
+        "jsonl_bytes_scanned": 165520,
+        "jsonl_ops_scanned": 220,
+        "kind": "regex",
+        "origin_hit_count": 2,
+        "origin_hit_set_parity": true,
+        "otel_bytes_scanned": 11250742,
+        "otel_ops_scanned": 220,
+        "pattern": "err_(timeout|digest)_[0-9]+",
+        "query_id": "q-06-re-err-code",
+        "scan_ratio_jsonl_over_trajectory_store": 256.6202,
+        "scan_ratio_otel_over_trajectory_store": 17443.0109,
+        "trajectory_store_bytes_scanned": 645,
+        "trajectory_store_ops_scanned": 6
+      },
+      {
+        "context_hit_count": 202,
+        "context_hit_set_parity": true,
+        "jsonl_bytes_scanned": 165520,
+        "jsonl_ops_scanned": 220,
+        "kind": "regex",
+        "origin_hit_count": 3,
+        "origin_hit_set_parity": true,
+        "otel_bytes_scanned": 11250742,
+        "otel_ops_scanned": 220,
+        "pattern": "patch_verifier_v[1-3]",
+        "query_id": "q-07-re-patch-ver",
+        "scan_ratio_jsonl_over_trajectory_store": 28.3037,
+        "scan_ratio_otel_over_trajectory_store": 1923.8615,
+        "trajectory_store_bytes_scanned": 5848,
+        "trajectory_store_ops_scanned": 20
+      },
+      {
+        "context_hit_count": 75,
+        "context_hit_set_parity": true,
+        "jsonl_bytes_scanned": 165520,
+        "jsonl_ops_scanned": 220,
+        "kind": "regex",
+        "origin_hit_count": 11,
+        "origin_hit_set_parity": true,
+        "otel_bytes_scanned": 11250742,
+        "otel_ops_scanned": 220,
+        "pattern": "step=01(4[5-9]|5[0-5]).*branch-gamma",
+        "query_id": "q-08-re-step-range",
+        "scan_ratio_jsonl_over_trajectory_store": 5.1218,
+        "scan_ratio_otel_over_trajectory_store": 348.137,
+        "trajectory_store_bytes_scanned": 32317,
+        "trajectory_store_ops_scanned": 112
+      }
+    ]
+  },
+  "storage_comparison": {
+    "compressed_ratio_otel_over_trajectory_store_data": 23.8867,
+    "compression_algorithm": "pure-rust-lz77-window4096-v1",
+    "compression_round_trip_verified": true,
+    "jsonl_append_only_compressed_bytes": 31573,
+    "jsonl_append_only_raw_bytes": 165740,
+    "otel_duplicated_message_instances": 47160,
+    "otel_genai_full_span_compressed_bytes": 2302797,
+    "otel_genai_full_span_raw_bytes": 11250962,
+    "raw_ratio_jsonl_over_trajectory_store_data": 0.679,
+    "raw_ratio_otel_over_trajectory_store_data": 46.0939,
+    "raw_ratio_otel_over_trajectory_store_total": 14.9885,
+    "trajectory_store_data_compressed_bytes": 96405,
+    "trajectory_store_data_raw_bytes": 244088,
+    "trajectory_store_index_raw_bytes": 506553,
+    "trajectory_store_total_compressed_bytes": 375582,
+    "trajectory_store_total_raw_bytes": 750641
+  },
+  "telemetry_separation_note": "Live wall-clock ingestion, reconstruction, and search latency measurements are emitted to timing_telemetry.json so deterministic structural, byte-size, and parity artifacts remain byte-identical across repeated runs.",
+  "valid": true,
+  "violations": [],
+  "wall_clock_telemetry_file": "timing_telemetry.json",
+  "workload": {
+    "branch_count": 5,
+    "hardware_profile": "aarch64-linux NixOS (spark-e442)",
+    "pinned_commits": {
+      "animus": "365b0ee6",
+      "rsi_lab": "7a4090bc",
+      "trace_lab": "54ba8577"
+    },
+    "total_calls": 220,
+    "total_runs": 1,
+    "total_turns": 220
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema": "trace-lab.egglog-latent-spans-input.v1",
+  "experiment_id": "rsi-lab-invariant-violation-control-v1",
+  "default_off": true,
+  "production_capture_enabled": false,
+  "scope": "negative control fixture violating egglog monotonicity, beyond-fuzz non-unification, and 256 B latent wire-byte invariants",
+  "egglog_saturation_spans": [
+    {
+      "span_id": "eg-bad-mono-01",
+      "run_id": "neg-run-01",
+      "step_id": "step-01-broken",
+      "task_id": "neg_task_01",
+      "wave_id": "wave_e1",
+      "eclasses": 50,
+      "enodes": 40,
+      "unions": 12,
+      "pre_sat_equal": true,
+      "post_sat_equal": false,
+      "formal_proof_cpu_ms": 88.0,
+      "caught_beyond_fuzz": false,
+      "bytecode_reduction_pct": 0.0,
+      "start_ns": 1000000,
+      "end_ns": 89000000
+    }
+  ],
+  "latent_packet_spans": [
+    {
+      "span_id": "lat-bad-wire-01",
+      "run_id": "neg-run-01",
+      "step_id": "step-01-broken",
+      "task_id": "neg_task_01",
+      "wave_id": "wave_z8",
+      "wire_bytes": 512,
+      "filler_tokens": 32,
+      "compose_ms": 150.0,
+      "e2e_ms": 100.0,
+      "cf_flip_verified": false,
+      "alpha_res_zero": false,
+      "start_ns": 1000000,
+      "end_ns": 101000000
+    }
+  ],
+  "gpu_decode_spans": [
+    {
+      "span_id": "gpu-bad-01",
+      "run_id": "neg-run-01",
+      "step_id": "step-01-broken",
+      "task_id": "neg_task_01",
+      "wave_id": "wave_z8",
+      "model_id": "rwkv7-g1j-1.5b",
+      "gpu_decode_ms": 991.6,
+      "tokens_generated": 64,
+      "start_ns": 1000000,
+      "end_ns": 992600000
+    }
+  ]
+}

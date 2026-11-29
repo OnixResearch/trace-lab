@@ -1,0 +1,10 @@
+{
+  "default_off": true,
+  "enabled": false,
+  "issue": null,
+  "joined_steps": 0,
+  "production_capture_enabled": false,
+  "schema": "trace-lab.egglog-latent-spans-run.v1",
+  "scope": "default-off egglog_saturation_span and latent_packet_span joiner; pass --enable-experiment to opt in",
+  "verdict": "experiment-disabled"
+}

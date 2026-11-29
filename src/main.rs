@@ -1,6 +1,9 @@
+#![forbid(unsafe_code)]
+
 mod checker;
 mod cohort;
 mod common;
+mod egglog_latent_spans;
 mod factory;
 mod mapping;
 mod otel;
@@ -20,7 +23,7 @@ use std::process::ExitCode;
 
 use serde_json::{Value, json};
 
-const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR\n  trace-lab trace-cohort-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab factory-health-capture [--enable-capture] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab otel-store-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab probe-span-join [--enable-tracing] [--enable-usdt] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab perfetto-browse-compare [--enable-export] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab compare-trajectory-store [--enable-benchmark] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR";
+const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR\n  trace-lab trace-cohort-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab factory-health-capture [--enable-capture] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab otel-store-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab probe-span-join [--enable-tracing] [--enable-usdt] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab perfetto-browse-compare [--enable-export] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab compare-trajectory-store [--enable-benchmark] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab egglog-latent-spans [--enable-experiment] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR";
 const MODEL_MAX_BYTES: usize = 32 * 1024;
 const CONFIG_MAX_BYTES: usize = 4 * 1024;
 const CHECKER_MAX_BYTES: usize = 128 * 1024 * 1024;
@@ -49,6 +52,7 @@ fn request() -> Result<u8> {
         Some("probe-span-join") => request_probe_join(args),
         Some("perfetto-browse-compare") => request_perfetto_compare(args),
         Some("compare-trajectory-store") => request_compare_trajectory_store(args),
+        Some("egglog-latent-spans") => request_egglog_latent_spans(args),
         _ => Err(USAGE.into()),
     }
 }
@@ -916,6 +920,135 @@ fn request_compare_trajectory_store(mut args: impl Iterator<Item = OsString>) ->
     result["trajectory_comparison_blake3"] = json!(blake3::hash(&report_bytes).to_hex().as_str());
     result["trajectory_store_manifest_blake3"] =
         json!(blake3::hash(&manifest_bytes).to_hex().as_str());
+    result["summary_blake3"] = json!(blake3::hash(&summary_bytes).to_hex().as_str());
+
+    if eval.valid {
+        finish(&root, &mut result, "completed", None, 0)
+    } else {
+        finish(&root, &mut result, "invalid", eval.primary_issue, 1)
+    }
+}
+
+fn request_egglog_latent_spans(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let mut enable_experiment = false;
+    let mut input_path: Option<OsString> = None;
+    let mut input_digest: Option<OsString> = None;
+    let mut out_path: Option<OsString> = None;
+
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("--enable-experiment") => {
+                if enable_experiment {
+                    return Err("duplicate --enable-experiment flag".into());
+                }
+                enable_experiment = true;
+            }
+            Some("--input") => {
+                if input_path.is_some() {
+                    return Err("duplicate --input flag".into());
+                }
+                input_path = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--input-b3") => {
+                if input_digest.is_some() {
+                    return Err("duplicate --input-b3 flag".into());
+                }
+                input_digest = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--out") => {
+                if out_path.is_some() {
+                    return Err("duplicate --out flag".into());
+                }
+                out_path = Some(args.next().ok_or(USAGE)?);
+            }
+            _ => return Err(USAGE.into()),
+        }
+    }
+
+    let out = out_path.ok_or(USAGE)?;
+    if !enable_experiment {
+        DirBuilder::new().mode(0o700).create(&out)?;
+        let root = Path::new(&out).canonicalize()?;
+        let mut result = json!({
+            "schema": "trace-lab.egglog-latent-spans-run.v1",
+            "default_off": true,
+            "enabled": false,
+            "production_capture_enabled": false,
+            "joined_steps": 0,
+            "scope": "default-off egglog_saturation_span and latent_packet_span joiner; pass --enable-experiment to opt in"
+        });
+        return finish(&root, &mut result, "experiment-disabled", None, 0);
+    }
+
+    let (input_bytes, input_source) = match &input_path {
+        Some(path) => (
+            read_bounded_regular_file(path, egglog_latent_spans::EGGLOG_LATENT_INPUT_MAX_BYTES)?,
+            "file",
+        ),
+        None => (
+            egglog_latent_spans::DEFAULT_EGGLOG_LATENT_FIXTURE.to_vec(),
+            "embedded-default",
+        ),
+    };
+    let actual_digest = blake3::hash(&input_bytes);
+    if let Some(expected) = &input_digest {
+        matches_digest(expected, actual_digest)?;
+    }
+
+    DirBuilder::new().mode(0o700).create(&out)?;
+    let root = Path::new(&out).canonicalize()?;
+
+    let mut result = json!({
+        "schema": "trace-lab.egglog-latent-spans-run.v1",
+        "input_source": input_source,
+        "input_blake3": actual_digest.to_hex().as_str(),
+        "input_bytes": input_bytes.len(),
+        "default_off": true,
+        "enabled": true,
+        "production_capture_enabled": false,
+        "scope": "bounded default-off deterministic egglog_saturation_span and latent_packet_span join & invariant verifier vs GPU decode spans"
+    });
+
+    let bundle = match egglog_latent_spans::parse_bundle(&input_bytes) {
+        Ok(b) => b,
+        Err(issue) => return finish(&root, &mut result, "input-unsupported", Some(issue), 3),
+    };
+
+    let eval = egglog_latent_spans::evaluate(&bundle);
+    let report_bytes = serde_json::to_vec_pretty(&eval.report_json())?;
+    let perfetto_bytes = serde_json::to_vec_pretty(&eval.perfetto_trace_json)?;
+    let summary_bytes = eval.render_summary_md().into_bytes();
+
+    for artifact in [&report_bytes, &perfetto_bytes, &summary_bytes] {
+        egglog_latent_spans::assert_no_host_or_ip_leak(artifact)?;
+    }
+
+    std::fs::write(root.join("span_join_report.json"), &report_bytes)?;
+    std::fs::write(root.join("spans.perfetto.json"), &perfetto_bytes)?;
+    std::fs::write(root.join("summary.md"), &summary_bytes)?;
+
+    result["experiment_id"] = json!(eval.experiment_id);
+    result["default_off"] = json!(eval.default_off);
+    result["production_capture_enabled"] = json!(eval.production_capture_enabled);
+    result["egglog_span_count"] = json!(eval.egglog_span_count);
+    result["latent_span_count"] = json!(eval.latent_span_count);
+    result["gpu_span_count"] = json!(eval.gpu_span_count);
+    result["joined_steps"] = json!(eval.joined_steps.len());
+    result["joined_egglog_gpu_steps"] = json!(eval.joined_egglog_gpu_steps);
+    result["joined_latent_gpu_steps"] = json!(eval.joined_latent_gpu_steps);
+    result["conservation_exact"] = json!(eval.conservation_exact);
+    result["all_wire_bytes_256"] = json!(eval.all_wire_bytes_256);
+    result["egglog_cpu_ms_min"] = json!(eval.egglog_cpu_ms_min);
+    result["egglog_cpu_ms_max"] = json!(eval.egglog_cpu_ms_max);
+    result["aggregate_egglog_cpu_to_gpu_ratio"] = json!(eval.aggregate_egglog_cpu_to_gpu_ratio);
+    result["aggregate_gpu_over_egglog_cpu_factor"] =
+        json!(eval.aggregate_gpu_over_egglog_cpu_factor);
+    result["caught_beyond_fuzz_count"] = json!(eval.caught_beyond_fuzz_count);
+    result["max_bytecode_reduction_pct"] = json!(eval.max_bytecode_reduction_pct);
+    result["cf_flips_verified_count"] = json!(eval.cf_flips_verified_count);
+    result["negative_controls_all_passed"] = json!(eval.negative_controls_all_passed);
+    result["span_join_report_blake3"] = json!(blake3::hash(&report_bytes).to_hex().as_str());
+    result["spans_perfetto_blake3"] = json!(blake3::hash(&perfetto_bytes).to_hex().as_str());
     result["summary_blake3"] = json!(blake3::hash(&summary_bytes).to_hex().as_str());
 
     if eval.valid {

@@ -1,0 +1,97 @@
+{
+  "default_off": true,
+  "egglog_vs_gpu_summary": {
+    "aggregate_egglog_cpu_to_gpu_ratio": 0.0887,
+    "aggregate_gpu_over_egglog_cpu_factor": 11.2682,
+    "caught_beyond_fuzz_count": 0,
+    "egglog_cpu_ms_max": 88.0,
+    "egglog_cpu_ms_min": 88.0,
+    "egglog_cpu_ms_sum": 88.0,
+    "formal_proofs_post_sat_equal": 0,
+    "max_bytecode_reduction_pct": 0.0,
+    "paired_gpu_decode_ms_sum": 991.6
+  },
+  "experiment_id": "rsi-lab-invariant-violation-control-v1",
+  "joined_steps": [
+    {
+      "bytecode_reduction_pct": 0.0,
+      "caught_beyond_fuzz": false,
+      "cf_flip_verified": false,
+      "compose_ms": 150.0,
+      "e2e_ms": 100.0,
+      "egglog_cpu_to_gpu_decode_ratio": 0.0887,
+      "egglog_span_id": "eg-bad-mono-01",
+      "filler_tokens": 32,
+      "formal_proof_cpu_ms": 88.0,
+      "gpu_decode_ms": 991.6,
+      "gpu_decode_over_egglog_cpu_factor": 11.2682,
+      "gpu_span_id": "gpu-bad-01",
+      "latent_span_id": "lat-bad-wire-01",
+      "run_id": "neg-run-01",
+      "step_id": "step-01-broken",
+      "task_id": "neg_task_01",
+      "wave_id": "wave_e1",
+      "wire_bytes": 512
+    }
+  ],
+  "latent_packet_summary": {
+    "all_wire_bytes_256": false,
+    "cf_flips_verified_count": 0,
+    "expected_wire_bytes": 256
+  },
+  "negative_controls": {
+    "all_passed": true,
+    "cases": [
+      {
+        "caught": true,
+        "control_id": "egglog_monotonicity_violation",
+        "expected_violation": "egglog-monotonicity-violation"
+      },
+      {
+        "caught": true,
+        "control_id": "egglog_beyond_fuzz_contradiction",
+        "expected_violation": "egglog-beyond-fuzz-contradiction"
+      },
+      {
+        "caught": true,
+        "control_id": "egglog_enodes_lt_eclasses",
+        "expected_violation": "egglog-enodes-lt-eclasses"
+      },
+      {
+        "caught": true,
+        "control_id": "latent_wire_bytes_not_256",
+        "expected_violation": "latent-wire-bytes-not-256"
+      },
+      {
+        "caught": true,
+        "control_id": "latent_e2e_lt_compose",
+        "expected_violation": "latent-e2e-lt-compose"
+      },
+      {
+        "caught": true,
+        "control_id": "host_path_and_ip_leak_rejection",
+        "expected_violation": "host-home-path-leak+host-ipv4-leak"
+      }
+    ]
+  },
+  "primary_issue": "egglog-enodes-lt-eclasses",
+  "production_capture_enabled": false,
+  "schema": "trace-lab.egglog-latent-spans-report.v1",
+  "span_counts": {
+    "conservation_exact": true,
+    "egglog_saturation_spans": 1,
+    "gpu_decode_spans": 1,
+    "joined_egglog_gpu_steps": 1,
+    "joined_latent_gpu_steps": 1,
+    "latent_packet_spans": 1,
+    "unmatched_egglog_spans": 0,
+    "unmatched_latent_spans": 0
+  },
+  "valid": false,
+  "violations": [
+    "egglog_span eg-bad-mono-01: egglog-enodes-lt-eclasses",
+    "egglog_span eg-bad-mono-01: egglog-monotonicity-violation",
+    "latent_span lat-bad-wire-01: latent-wire-bytes-not-256",
+    "latent_span lat-bad-wire-01: latent-e2e-lt-compose"
+  ]
+}

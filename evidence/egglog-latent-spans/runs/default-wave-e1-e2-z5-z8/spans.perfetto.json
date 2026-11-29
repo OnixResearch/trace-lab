@@ -1,0 +1,310 @@
+{
+  "displayTimeUnit": "ms",
+  "schema": "trace-lab.egglog-latent-perfetto.v1",
+  "traceEvents": [
+    {
+      "args": {
+        "bytecode_reduction_pct": 0.0,
+        "caught_beyond_fuzz": false,
+        "eclasses": 612,
+        "enodes": 1480,
+        "formal_proof_cpu_ms": 173.65,
+        "post_sat_equal": true,
+        "pre_sat_equal": true,
+        "run_id": "wave-e1-lockbox-v4",
+        "step_id": "step-01-formal-equiv-80pairs",
+        "unions": 2048,
+        "wave_id": "wave_e1"
+      },
+      "cat": "egglog_saturation_span",
+      "dur": 173650,
+      "name": "egglog_saturation:eg-e1-batch-01",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1000000
+    },
+    {
+      "args": {
+        "bytecode_reduction_pct": 0.0,
+        "caught_beyond_fuzz": true,
+        "eclasses": 128,
+        "enodes": 294,
+        "formal_proof_cpu_ms": 64.2,
+        "post_sat_equal": false,
+        "pre_sat_equal": false,
+        "run_id": "wave-e1-lockbox-v4",
+        "step_id": "step-02-fusion-magnet-witness",
+        "unions": 312,
+        "wave_id": "wave_e1"
+      },
+      "cat": "egglog_saturation_span",
+      "dur": 64200,
+      "name": "egglog_saturation:eg-e1-beyond-fuzz-02",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 2000000
+    },
+    {
+      "args": {
+        "bytecode_reduction_pct": 47.27,
+        "caught_beyond_fuzz": false,
+        "eclasses": 76,
+        "enodes": 114,
+        "formal_proof_cpu_ms": 53.1,
+        "post_sat_equal": true,
+        "pre_sat_equal": false,
+        "run_id": "wave-e2-skill-compress",
+        "step_id": "step-01-gen5-to-gen6-antiunify",
+        "unions": 38,
+        "wave_id": "wave_e2"
+      },
+      "cat": "egglog_saturation_span",
+      "dur": 53100,
+      "name": "egglog_saturation:eg-e2-gen6-compress-01",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 3000000
+    },
+    {
+      "args": {
+        "bytecode_reduction_pct": 40.34,
+        "caught_beyond_fuzz": false,
+        "eclasses": 64,
+        "enodes": 98,
+        "formal_proof_cpu_ms": 53.1,
+        "post_sat_equal": true,
+        "pre_sat_equal": false,
+        "run_id": "wave-e2-skill-compress",
+        "step_id": "step-02-dev-subroutine-library",
+        "unions": 34,
+        "wave_id": "wave_e2"
+      },
+      "cat": "egglog_saturation_span",
+      "dur": 53100,
+      "name": "egglog_saturation:eg-e2-dev-compress-02",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 4000000
+    },
+    {
+      "args": {
+        "alpha_res_zero": true,
+        "cf_flip_verified": true,
+        "compose_ms": 31.6,
+        "e2e_ms": 1060.7,
+        "filler_tokens": 0,
+        "run_id": "wave-z5-latent-rsi",
+        "step_id": "step-01-compressed-dsl-synth",
+        "wave_id": "wave_z5",
+        "wire_bytes": 256
+      },
+      "cat": "latent_packet_span",
+      "dur": 1060700,
+      "name": "latent_packet:lat-z5-rsi-01",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 5000000
+    },
+    {
+      "args": {
+        "alpha_res_zero": true,
+        "cf_flip_verified": true,
+        "compose_ms": 142.0,
+        "e2e_ms": 1154.4,
+        "filler_tokens": 32,
+        "run_id": "wave-z8-nonlinear-ood",
+        "step_id": "step-01-odd-parity-ridge-256b",
+        "wave_id": "wave_z8",
+        "wire_bytes": 256
+      },
+      "cat": "latent_packet_span",
+      "dur": 1154400,
+      "name": "latent_packet:lat-z8-track-a-01",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 7000000
+    },
+    {
+      "args": {
+        "alpha_res_zero": true,
+        "cf_flip_verified": true,
+        "compose_ms": 35.2,
+        "e2e_ms": 249.0,
+        "filler_tokens": 32,
+        "run_id": "wave-z8-nonlinear-ood",
+        "step_id": "step-02-beyond-text-mlp-256b",
+        "wave_id": "wave_z8",
+        "wire_bytes": 256
+      },
+      "cat": "latent_packet_span",
+      "dur": 249000,
+      "name": "latent_packet:lat-z8-track-b-02",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 9000000
+    },
+    {
+      "args": {
+        "alpha_res_zero": true,
+        "cf_flip_verified": true,
+        "compose_ms": 31.7,
+        "e2e_ms": 1023.3,
+        "filler_tokens": 128,
+        "run_id": "wave-z5-latent-rsi",
+        "step_id": "step-02-filler128-survival",
+        "wave_id": "wave_z5",
+        "wire_bytes": 256
+      },
+      "cat": "latent_packet_span",
+      "dur": 1023300,
+      "name": "latent_packet:lat-z5-filler128-03",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 10000000
+    },
+    {
+      "args": {
+        "gpu_decode_ms": 16168.25,
+        "model_id": "inkling2-mini+qwen3-8b",
+        "run_id": "wave-e1-lockbox-v4",
+        "step_id": "step-01-formal-equiv-80pairs",
+        "tokens_generated": 480,
+        "wave_id": "wave_e1"
+      },
+      "cat": "gpu_decode_span",
+      "dur": 16168250,
+      "name": "gpu_decode:gpu-e1-batch-01",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1000000
+    },
+    {
+      "args": {
+        "gpu_decode_ms": 12450.0,
+        "model_id": "inkling2-mini+qwen3-8b",
+        "run_id": "wave-e1-lockbox-v4",
+        "step_id": "step-02-fusion-magnet-witness",
+        "tokens_generated": 480,
+        "wave_id": "wave_e1"
+      },
+      "cat": "gpu_decode_span",
+      "dur": 12450000,
+      "name": "gpu_decode:gpu-e1-beyond-fuzz-02",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 2000000
+    },
+    {
+      "args": {
+        "gpu_decode_ms": 991.6,
+        "model_id": "rwkv7-g1j-1.5b",
+        "run_id": "wave-e2-skill-compress",
+        "step_id": "step-01-gen5-to-gen6-antiunify",
+        "tokens_generated": 96,
+        "wave_id": "wave_e2"
+      },
+      "cat": "gpu_decode_span",
+      "dur": 991600,
+      "name": "gpu_decode:gpu-e2-gen6-compress-01",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 3000000
+    },
+    {
+      "args": {
+        "gpu_decode_ms": 986.8,
+        "model_id": "rwkv7-g1j-1.5b",
+        "run_id": "wave-e2-skill-compress",
+        "step_id": "step-02-dev-subroutine-library",
+        "tokens_generated": 96,
+        "wave_id": "wave_e2"
+      },
+      "cat": "gpu_decode_span",
+      "dur": 986800,
+      "name": "gpu_decode:gpu-e2-dev-compress-02",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 4000000
+    },
+    {
+      "args": {
+        "gpu_decode_ms": 991.6,
+        "model_id": "rwkv7-g1j-1.5b",
+        "run_id": "wave-z5-latent-rsi",
+        "step_id": "step-01-compressed-dsl-synth",
+        "tokens_generated": 88,
+        "wave_id": "wave_z5"
+      },
+      "cat": "gpu_decode_span",
+      "dur": 991600,
+      "name": "gpu_decode:gpu-z5-rsi-01",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 5031600
+    },
+    {
+      "args": {
+        "gpu_decode_ms": 1012.4,
+        "model_id": "rwkv7-g1j-1.5b",
+        "run_id": "wave-z8-nonlinear-ood",
+        "step_id": "step-01-odd-parity-ridge-256b",
+        "tokens_generated": 92,
+        "wave_id": "wave_z8"
+      },
+      "cat": "gpu_decode_span",
+      "dur": 1012400,
+      "name": "gpu_decode:gpu-z8-track-a-01",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 7142000
+    },
+    {
+      "args": {
+        "gpu_decode_ms": 213.8,
+        "model_id": "rwkv7-g1j-1.5b",
+        "run_id": "wave-z8-nonlinear-ood",
+        "step_id": "step-02-beyond-text-mlp-256b",
+        "tokens_generated": 24,
+        "wave_id": "wave_z8"
+      },
+      "cat": "gpu_decode_span",
+      "dur": 213800,
+      "name": "gpu_decode:gpu-z8-track-b-02",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 9035200
+    },
+    {
+      "args": {
+        "gpu_decode_ms": 991.6,
+        "model_id": "rwkv7-g1j-1.5b",
+        "run_id": "wave-z5-latent-rsi",
+        "step_id": "step-02-filler128-survival",
+        "tokens_generated": 88,
+        "wave_id": "wave_z5"
+      },
+      "cat": "gpu_decode_span",
+      "dur": 991600,
+      "name": "gpu_decode:gpu-z5-filler128-03",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 10031700
+    }
+  ]
+}

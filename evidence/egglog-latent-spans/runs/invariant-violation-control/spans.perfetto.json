@@ -1,0 +1,65 @@
+{
+  "displayTimeUnit": "ms",
+  "schema": "trace-lab.egglog-latent-perfetto.v1",
+  "traceEvents": [
+    {
+      "args": {
+        "bytecode_reduction_pct": 0.0,
+        "caught_beyond_fuzz": false,
+        "eclasses": 50,
+        "enodes": 40,
+        "formal_proof_cpu_ms": 88.0,
+        "post_sat_equal": false,
+        "pre_sat_equal": true,
+        "run_id": "neg-run-01",
+        "step_id": "step-01-broken",
+        "unions": 12,
+        "wave_id": "wave_e1"
+      },
+      "cat": "egglog_saturation_span",
+      "dur": 88000,
+      "name": "egglog_saturation:eg-bad-mono-01",
+      "ph": "X",
+      "pid": 1,
+      "tid": 1,
+      "ts": 1000
+    },
+    {
+      "args": {
+        "alpha_res_zero": false,
+        "cf_flip_verified": false,
+        "compose_ms": 150.0,
+        "e2e_ms": 100.0,
+        "filler_tokens": 32,
+        "run_id": "neg-run-01",
+        "step_id": "step-01-broken",
+        "wave_id": "wave_z8",
+        "wire_bytes": 512
+      },
+      "cat": "latent_packet_span",
+      "dur": 100000,
+      "name": "latent_packet:lat-bad-wire-01",
+      "ph": "X",
+      "pid": 1,
+      "tid": 2,
+      "ts": 1000
+    },
+    {
+      "args": {
+        "gpu_decode_ms": 991.6,
+        "model_id": "rwkv7-g1j-1.5b",
+        "run_id": "neg-run-01",
+        "step_id": "step-01-broken",
+        "tokens_generated": 64,
+        "wave_id": "wave_z8"
+      },
+      "cat": "gpu_decode_span",
+      "dur": 991600,
+      "name": "gpu_decode:gpu-bad-01",
+      "ph": "X",
+      "pid": 1,
+      "tid": 3,
+      "ts": 1000
+    }
+  ]
+}

@@ -2,7 +2,6 @@
 
 mod checker;
 mod cohort;
-mod common;
 mod egglog_latent_spans;
 mod factory;
 mod mapping;
@@ -12,6 +11,8 @@ mod perfetto;
 mod probe_join;
 mod swarm_core;
 mod trajectory_store;
+
+use trace_lab::{common, nwsp1};
 
 use std::ffi::{OsStr, OsString};
 use std::fs::{DirBuilder, File};
@@ -23,7 +24,7 @@ use std::process::ExitCode;
 
 use serde_json::{Value, json};
 
-const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR\n  trace-lab trace-cohort-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab factory-health-capture [--enable-capture] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab otel-store-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab probe-span-join [--enable-tracing] [--enable-usdt] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab perfetto-browse-compare [--enable-export] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab compare-trajectory-store [--enable-benchmark] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab egglog-latent-spans [--enable-experiment] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR";
+const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR\n  trace-lab trace-cohort-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab factory-health-capture [--enable-capture] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab otel-store-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab probe-span-join [--enable-tracing] [--enable-usdt] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab perfetto-browse-compare [--enable-export] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab compare-trajectory-store [--enable-benchmark] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab egglog-latent-spans [--enable-experiment] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab validate-nwsp1-trace --input FILE [--input-b3 DIGEST] [--max-wire-bytes N] [--strict-u1] --out NEW_DIR";
 const MODEL_MAX_BYTES: usize = 32 * 1024;
 const CONFIG_MAX_BYTES: usize = 4 * 1024;
 const CHECKER_MAX_BYTES: usize = 128 * 1024 * 1024;
@@ -53,6 +54,7 @@ fn request() -> Result<u8> {
         Some("perfetto-browse-compare") => request_perfetto_compare(args),
         Some("compare-trajectory-store") => request_compare_trajectory_store(args),
         Some("egglog-latent-spans") => request_egglog_latent_spans(args),
+        Some("validate-nwsp1-trace") => request_validate_nwsp1_trace(args),
         _ => Err(USAGE.into()),
     }
 }
@@ -1055,6 +1057,116 @@ fn request_egglog_latent_spans(mut args: impl Iterator<Item = OsString>) -> Resu
         finish(&root, &mut result, "completed", None, 0)
     } else {
         finish(&root, &mut result, "invalid", eval.primary_issue, 1)
+    }
+}
+
+fn request_validate_nwsp1_trace(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let mut input_path: Option<OsString> = None;
+    let mut input_digest: Option<OsString> = None;
+    let mut out_path: Option<OsString> = None;
+    let mut force_strict_u1 = false;
+    let mut override_max_wire_bytes: Option<u64> = None;
+
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("--input") => {
+                if input_path.is_some() {
+                    return Err("duplicate --input flag".into());
+                }
+                input_path = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--input-b3") => {
+                if input_digest.is_some() {
+                    return Err("duplicate --input-b3 flag".into());
+                }
+                input_digest = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--out") => {
+                if out_path.is_some() {
+                    return Err("duplicate --out flag".into());
+                }
+                out_path = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--strict-u1") => {
+                if force_strict_u1 {
+                    return Err("duplicate --strict-u1 flag".into());
+                }
+                force_strict_u1 = true;
+            }
+            Some("--max-wire-bytes") => {
+                if override_max_wire_bytes.is_some() {
+                    return Err("duplicate --max-wire-bytes flag".into());
+                }
+                let raw = args.next().ok_or(USAGE)?;
+                let parsed = raw
+                    .to_str()
+                    .ok_or("invalid --max-wire-bytes value")?
+                    .parse::<u64>()
+                    .map_err(|_| "invalid --max-wire-bytes integer")?;
+                override_max_wire_bytes = Some(parsed);
+            }
+            _ => return Err(USAGE.into()),
+        }
+    }
+
+    let input = input_path.ok_or(USAGE)?;
+    let out = out_path.ok_or(USAGE)?;
+
+    let input_bytes = read_bounded_regular_file(&input, nwsp1::NWSP1_TRACE_MAX_BYTES)?;
+    let actual_digest = blake3::hash(&input_bytes);
+    if let Some(expected) = &input_digest {
+        matches_digest(expected, actual_digest)?;
+    }
+
+    // A fresh, private directory prevents stale reports or overwriting an earlier run.
+    DirBuilder::new().mode(0o700).create(&out)?;
+    let root = Path::new(&out).canonicalize()?;
+
+    let mut result = json!({
+        "schema": "trace-lab.nwsp1-causal-hop-run.v1",
+        "input_blake3": actual_digest.to_hex().as_str(),
+        "input_bytes": input_bytes.len(),
+        "force_strict_u1": force_strict_u1,
+        "override_max_wire_bytes": override_max_wire_bytes,
+        "scope": "bounded fail-closed NWSP-1 multi-agent causal-hop trace validation, wire-cap enforcement, and hidden-oracle firewall"
+    });
+
+    let trace = match nwsp1::parse_trace(&input_bytes) {
+        Ok(t) => t,
+        Err(issue) => return finish(&root, &mut result, "input-unsupported", Some(issue), 3),
+    };
+
+    let report = nwsp1::validate_with_options(
+        &trace,
+        nwsp1::ValidationOptions {
+            force_strict_u1,
+            override_max_wire_bytes,
+        },
+    );
+    let report_bytes = serde_json::to_vec_pretty(&report.to_json())?;
+    nwsp1::assert_no_host_path_leak(&report_bytes)?;
+    std::fs::write(root.join("nwsp1_validation.json"), &report_bytes)?;
+
+    result["trace_id"] = json!(report.trace_id);
+    result["task_id"] = json!(report.task_id);
+    result["mode"] = json!(report.mode);
+    result["wire_mode"] = json!(report.wire_mode.as_str());
+    result["max_wire_bytes"] = json!(report.effective_max_wire_bytes);
+    result["total_hops"] = json!(report.total_hops);
+    result["accepted_hops"] = json!(report.accepted_hops);
+    result["rejected_hops"] = json!(report.rejected_hops);
+    result["max_accepted_wire_bytes"] = json!(report.max_accepted_wire_bytes);
+    result["hidden_oracle_leaked"] = json!(report.hidden_oracle_leaked);
+    result["verified_public_and_hidden"] = json!(report.verified_public_and_hidden);
+    result["final_decision"] = json!(report.final_decision.as_str());
+    result["violation_count"] = json!(report.violations.len());
+    result["error_codes"] = json!(report.error_codes);
+    result["nwsp1_validation_blake3"] = json!(blake3::hash(&report_bytes).to_hex().as_str());
+
+    if report.valid {
+        finish(&root, &mut result, "valid", None, 0)
+    } else {
+        finish(&root, &mut result, "invalid", report.primary_issue, 1)
     }
 }
 

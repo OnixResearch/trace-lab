@@ -12,7 +12,7 @@ mod probe_join;
 mod swarm_core;
 mod trajectory_store;
 
-use trace_lab::{common, nwsp1};
+use trace_lab::{common, nwsp1, nwsp1_diff};
 
 use std::ffi::{OsStr, OsString};
 use std::fs::{DirBuilder, File};
@@ -24,7 +24,7 @@ use std::process::ExitCode;
 
 use serde_json::{Value, json};
 
-const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR\n  trace-lab trace-cohort-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab factory-health-capture [--enable-capture] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab otel-store-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab probe-span-join [--enable-tracing] [--enable-usdt] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab perfetto-browse-compare [--enable-export] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab compare-trajectory-store [--enable-benchmark] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab egglog-latent-spans [--enable-experiment] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab validate-nwsp1-trace --input FILE [--input-b3 DIGEST] [--max-wire-bytes N] [--strict-u1] --out NEW_DIR";
+const USAGE: &str = "usage:\n  trace-lab {validate-aspen-read-window|validate-aspen-guard-control} CAPTURE CAPTURE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 DIVE DIVE_B3 NEW_OUTPUT_DIR\n  trace-lab validate-swarm-core-timing TRACE TRACE_B3 MODEL MODEL_B3 CONFIG CONFIG_B3 NEW_OUTPUT_DIR\n  trace-lab trace-cohort-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab factory-health-capture [--enable-capture] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab otel-store-benchmark [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab probe-span-join [--enable-tracing] [--enable-usdt] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab perfetto-browse-compare [--enable-export] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab compare-trajectory-store [--enable-benchmark] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab egglog-latent-spans [--enable-experiment] [--input FILE] [--input-b3 DIGEST] --out NEW_DIR\n  trace-lab validate-nwsp1-trace --input FILE [--input-b3 DIGEST] [--max-wire-bytes N] [--strict-u1] --out NEW_DIR\n  trace-lab diff-nwsp1-episodes --baseline FILE [--baseline-b3 DIGEST] --candidate FILE [--candidate-b3 DIGEST] [--baseline-label LABEL] [--candidate-label LABEL] [--max-wire-bytes N] [--strict-u1] [--min-distinctness-bp N] --out NEW_DIR";
 const MODEL_MAX_BYTES: usize = 32 * 1024;
 const CONFIG_MAX_BYTES: usize = 4 * 1024;
 const CHECKER_MAX_BYTES: usize = 128 * 1024 * 1024;
@@ -55,6 +55,7 @@ fn request() -> Result<u8> {
         Some("compare-trajectory-store") => request_compare_trajectory_store(args),
         Some("egglog-latent-spans") => request_egglog_latent_spans(args),
         Some("validate-nwsp1-trace") => request_validate_nwsp1_trace(args),
+        Some("diff-nwsp1-episodes") => request_diff_nwsp1_episodes(args),
         _ => Err(USAGE.into()),
     }
 }
@@ -1167,6 +1168,225 @@ fn request_validate_nwsp1_trace(mut args: impl Iterator<Item = OsString>) -> Res
         finish(&root, &mut result, "valid", None, 0)
     } else {
         finish(&root, &mut result, "invalid", report.primary_issue, 1)
+    }
+}
+
+fn request_diff_nwsp1_episodes(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let mut baseline_path: Option<OsString> = None;
+    let mut baseline_digest: Option<OsString> = None;
+    let mut candidate_path: Option<OsString> = None;
+    let mut candidate_digest: Option<OsString> = None;
+    let mut baseline_label: Option<String> = None;
+    let mut candidate_label: Option<String> = None;
+    let mut out_path: Option<OsString> = None;
+    let mut force_strict_u1 = false;
+    let mut override_max_wire_bytes: Option<u64> = None;
+    let mut min_distinctness_bp = nwsp1_diff::DistinctnessThresholdBp::default_threshold();
+    let mut saw_min_distinctness = false;
+
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("--baseline") => {
+                if baseline_path.is_some() {
+                    return Err("duplicate --baseline flag".into());
+                }
+                baseline_path = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--baseline-b3") => {
+                if baseline_digest.is_some() {
+                    return Err("duplicate --baseline-b3 flag".into());
+                }
+                baseline_digest = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--candidate") => {
+                if candidate_path.is_some() {
+                    return Err("duplicate --candidate flag".into());
+                }
+                candidate_path = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--candidate-b3") => {
+                if candidate_digest.is_some() {
+                    return Err("duplicate --candidate-b3 flag".into());
+                }
+                candidate_digest = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--baseline-label") => {
+                if baseline_label.is_some() {
+                    return Err("duplicate --baseline-label flag".into());
+                }
+                let raw = args.next().ok_or(USAGE)?;
+                let parsed = raw
+                    .to_str()
+                    .ok_or("invalid --baseline-label value")?
+                    .to_owned();
+                if parsed.is_empty() {
+                    return Err("empty --baseline-label value".into());
+                }
+                common::reject_metadata_home_leak(&parsed)?;
+                baseline_label = Some(parsed);
+            }
+            Some("--candidate-label") => {
+                if candidate_label.is_some() {
+                    return Err("duplicate --candidate-label flag".into());
+                }
+                let raw = args.next().ok_or(USAGE)?;
+                let parsed = raw
+                    .to_str()
+                    .ok_or("invalid --candidate-label value")?
+                    .to_owned();
+                if parsed.is_empty() {
+                    return Err("empty --candidate-label value".into());
+                }
+                common::reject_metadata_home_leak(&parsed)?;
+                candidate_label = Some(parsed);
+            }
+            Some("--out") => {
+                if out_path.is_some() {
+                    return Err("duplicate --out flag".into());
+                }
+                out_path = Some(args.next().ok_or(USAGE)?);
+            }
+            Some("--strict-u1") => {
+                if force_strict_u1 {
+                    return Err("duplicate --strict-u1 flag".into());
+                }
+                force_strict_u1 = true;
+            }
+            Some("--max-wire-bytes") => {
+                if override_max_wire_bytes.is_some() {
+                    return Err("duplicate --max-wire-bytes flag".into());
+                }
+                let raw = args.next().ok_or(USAGE)?;
+                let parsed = raw
+                    .to_str()
+                    .ok_or("invalid --max-wire-bytes value")?
+                    .parse::<u64>()
+                    .map_err(|_| "invalid --max-wire-bytes integer")?;
+                override_max_wire_bytes = Some(parsed);
+            }
+            Some("--min-distinctness-bp") => {
+                if saw_min_distinctness {
+                    return Err("duplicate --min-distinctness-bp flag".into());
+                }
+                let raw = args.next().ok_or(USAGE)?;
+                let parsed = raw
+                    .to_str()
+                    .ok_or("invalid --min-distinctness-bp value")?
+                    .parse::<u64>()
+                    .map_err(|_| "invalid --min-distinctness-bp integer")?;
+                min_distinctness_bp = nwsp1_diff::DistinctnessThresholdBp::new(parsed)?;
+                saw_min_distinctness = true;
+            }
+            _ => return Err(USAGE.into()),
+        }
+    }
+
+    let baseline_file = baseline_path.ok_or(USAGE)?;
+    let candidate_file = candidate_path.ok_or(USAGE)?;
+    let out = out_path.ok_or(USAGE)?;
+
+    let baseline_bytes =
+        read_bounded_regular_file(&baseline_file, nwsp1_diff::NWSP1_EPISODE_SET_MAX_BYTES)?;
+    let candidate_bytes =
+        read_bounded_regular_file(&candidate_file, nwsp1_diff::NWSP1_EPISODE_SET_MAX_BYTES)?;
+
+    let baseline_actual_digest = blake3::hash(&baseline_bytes);
+    if let Some(expected) = &baseline_digest {
+        matches_digest(expected, baseline_actual_digest)?;
+    }
+    let candidate_actual_digest = blake3::hash(&candidate_bytes);
+    if let Some(expected) = &candidate_digest {
+        matches_digest(expected, candidate_actual_digest)?;
+    }
+
+    // A fresh, private directory prevents stale reports or overwriting an earlier run.
+    DirBuilder::new().mode(0o700).create(&out)?;
+    let root = Path::new(&out).canonicalize()?;
+
+    let mut result = json!({
+        "schema": nwsp1_diff::NWSP1_EPISODE_DIFF_RUN_SCHEMA_V1,
+        "baseline_blake3": baseline_actual_digest.to_hex().as_str(),
+        "baseline_bytes": baseline_bytes.len(),
+        "candidate_blake3": candidate_actual_digest.to_hex().as_str(),
+        "candidate_bytes": candidate_bytes.len(),
+        "force_strict_u1": force_strict_u1,
+        "override_max_wire_bytes": override_max_wire_bytes,
+        "min_distinctness_bp": min_distinctness_bp.as_bp(),
+        "scope": "bounded deterministic NWSP-1 multi-round swarm episode diff, wire-rejection attribution, entropy-collapse (<90%) detector, and public-smoke-skip (0-patch) detector"
+    });
+
+    let mut baseline_set = match nwsp1_diff::parse_episode_set(&baseline_bytes) {
+        Ok(set) => set,
+        Err(issue) => return finish(&root, &mut result, "input-unsupported", Some(issue), 3),
+    };
+    let mut candidate_set = match nwsp1_diff::parse_episode_set(&candidate_bytes) {
+        Ok(set) => set,
+        Err(issue) => return finish(&root, &mut result, "input-unsupported", Some(issue), 3),
+    };
+
+    if let Some(label) = baseline_label {
+        baseline_set.label = label;
+    }
+    if let Some(label) = candidate_label {
+        candidate_set.label = label;
+    }
+
+    let report = nwsp1_diff::diff_episode_sets(
+        &baseline_set,
+        &candidate_set,
+        nwsp1_diff::DiffOptions {
+            validation: nwsp1::ValidationOptions {
+                force_strict_u1,
+                override_max_wire_bytes,
+            },
+            min_distinctness_bp,
+        },
+    );
+
+    let report_bytes = serde_json::to_vec_pretty(&report.to_json())?;
+    let summary_bytes = report.render_summary_md().into_bytes();
+    for artifact in [&report_bytes, &summary_bytes] {
+        nwsp1::assert_no_host_path_leak(artifact)?;
+    }
+
+    std::fs::write(root.join("nwsp1_episode_diff.json"), &report_bytes)?;
+    std::fs::write(root.join("summary.md"), &summary_bytes)?;
+
+    result["baseline_label"] = json!(report.baseline.label);
+    result["candidate_label"] = json!(report.candidate.label);
+    result["paired_count"] = json!(report.paired.paired_count);
+    result["n11_both_pass"] = json!(report.paired.n11_both_pass);
+    result["n10_candidate_gains"] = json!(report.paired.n10_candidate_gains);
+    result["n01_candidate_regressions"] = json!(report.paired.n01_candidate_regressions);
+    result["n00_both_fail"] = json!(report.paired.n00_both_fail);
+    result["net_gain"] = json!(report.paired.net_gain);
+    result["baseline_pass_rate"] = json!(report.paired.baseline_pass_rate);
+    result["candidate_pass_rate"] = json!(report.paired.candidate_pass_rate);
+    result["exact_mcnemar_p_one_sided"] = json!(report.paired.exact_mcnemar_p_one_sided);
+    result["outcome_classification"] = json!(report.paired.outcome_classification.as_str());
+    result["candidate_entropy_collapsed"] =
+        json!(report.candidate.entropy_collapse.collapse_detected);
+    result["candidate_distinctness_rate"] = json!(
+        report
+            .candidate
+            .entropy_collapse
+            .aggregate_distinctness_rate
+    );
+    result["candidate_public_smoke_skip_count"] =
+        json!(report.candidate.public_smoke_skip.public_smoke_skip_count);
+    result["candidate_zero_patch_episode_count"] =
+        json!(report.candidate.public_smoke_skip.zero_patch_episode_count);
+    result["baseline_rejected_hops"] = json!(report.baseline.wire_rejections.total_rejected_hops);
+    result["candidate_rejected_hops"] = json!(report.candidate.wire_rejections.total_rejected_hops);
+    result["alert_codes"] = json!(report.alert_codes);
+    result["baseline_alert_codes"] = json!(report.baseline_alert_codes);
+    result["nwsp1_episode_diff_blake3"] = json!(blake3::hash(&report_bytes).to_hex().as_str());
+    result["summary_blake3"] = json!(blake3::hash(&summary_bytes).to_hex().as_str());
+
+    if report.clean {
+        finish(&root, &mut result, "clean", None, 0)
+    } else {
+        finish(&root, &mut result, "flagged", report.primary_issue, 1)
     }
 }
 

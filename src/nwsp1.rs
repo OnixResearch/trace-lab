@@ -52,14 +52,14 @@ const FORBIDDEN_HIDDEN_KEYS: [&str; 6] = [
     "hidden_oracle",
 ];
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum WireMode {
     Json256,
     U1Strict64,
 }
 
 impl WireMode {
-    pub fn as_str(self) -> &'static str {
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::Json256 => "json_256",
             Self::U1Strict64 => "u1_strict_64",
@@ -82,7 +82,7 @@ impl WireMode {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum AgentRole {
     Scout,
     Verifier,
@@ -92,7 +92,7 @@ pub enum AgentRole {
 }
 
 impl AgentRole {
-    pub fn as_str(self) -> &'static str {
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::Scout => "scout",
             Self::Verifier => "verifier",
@@ -114,7 +114,7 @@ impl AgentRole {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Opcode {
     Claim,
     Diag,
@@ -126,7 +126,7 @@ pub enum Opcode {
 }
 
 impl Opcode {
-    pub fn as_str(self) -> &'static str {
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::Claim => "CLAIM",
             Self::Diag => "DIAG",
@@ -162,7 +162,7 @@ impl Opcode {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Decision {
     Promote,
     Reject,
@@ -170,7 +170,7 @@ pub enum Decision {
 }
 
 impl Decision {
-    pub fn as_str(self) -> &'static str {
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::Promote => "PROMOTE",
             Self::Reject => "REJECT",
@@ -271,7 +271,11 @@ pub struct Nwsp1ValidationReport {
 
 impl Nwsp1ValidationReport {
     pub fn to_json(&self) -> Value {
-        let violations: Vec<Value> = self.violations.iter().map(Nwsp1Violation::to_json).collect();
+        let violations: Vec<Value> = self
+            .violations
+            .iter()
+            .map(Nwsp1Violation::to_json)
+            .collect();
         json!({
             "schema": NWSP1_REPORT_SCHEMA_V1,
             "trace_id": self.trace_id,
@@ -301,7 +305,14 @@ pub fn parse_trace(bytes: &[u8]) -> Result<Nwsp1Trace> {
     }
     validate_json_strict(bytes, true)?;
     let root_val: Value = serde_json::from_slice(bytes).map_err(|_| "input-json-syntax")?;
-    let root = require_object(&root_val)?;
+    parse_trace_value(&root_val)
+}
+
+/// Parses an already-decoded strict JSON value into an [`Nwsp1Trace`].
+///
+/// Callers parsing from raw bytes must validate with [`validate_json_strict`] first.
+pub fn parse_trace_value(root_val: &Value) -> Result<Nwsp1Trace> {
+    let root = require_object(root_val)?;
     reject_unknown_keys(
         root,
         &[
@@ -773,10 +784,7 @@ pub fn validate_with_options(
                     &mut violations,
                     E_TRACE_CAUSAL_ORDER,
                     Some(hop.hop_index),
-                    format!(
-                        "first accepted hop must be CLAIM, found {}",
-                        op.as_str()
-                    ),
+                    format!("first accepted hop must be CLAIM, found {}", op.as_str()),
                 );
             }
         } else if let Some(parent) = parent_hop
@@ -1230,7 +1238,11 @@ mod tests {
         for mode in [WireMode::Json256, WireMode::U1Strict64] {
             let trace = clean_3agent_trace(mode);
             let report = validate(&trace);
-            assert!(report.valid, "mode {:?} failed: {:?}", mode, report.violations);
+            assert!(
+                report.valid,
+                "mode {:?} failed: {:?}",
+                mode, report.violations
+            );
             assert_eq!(report.primary_issue, None);
             assert_eq!(report.accepted_hops, 8);
             assert_eq!(report.rejected_hops, 0);
@@ -1255,14 +1267,23 @@ mod tests {
     fn rejects_promote_without_verify_hash() {
         let mut trace = clean_3agent_trace(WireMode::Json256);
         // Drop VERIFY_HASH (hop 5) and EDIT_PROPOSAL (hop 6), link VERDICT(PROMOTE) directly to PATCH_HINT (hop 4)
-        trace.hops.retain(|h| !matches!(h.op, Some(Opcode::VerifyHash | Opcode::EditProposal)));
+        trace
+            .hops
+            .retain(|h| !matches!(h.op, Some(Opcode::VerifyHash | Opcode::EditProposal)));
         let last = trace.hops.last_mut().unwrap();
         last.hop_index = 5;
         last.parent_hop_index = Some(4);
         let report = validate(&trace);
         assert!(!report.valid);
-        assert_eq!(report.primary_issue, Some(E_TRACE_PROMOTE_WITHOUT_VERIFY_HASH));
-        assert!(report.error_codes.contains(&E_TRACE_PROMOTE_WITHOUT_VERIFY_HASH));
+        assert_eq!(
+            report.primary_issue,
+            Some(E_TRACE_PROMOTE_WITHOUT_VERIFY_HASH)
+        );
+        assert!(
+            report
+                .error_codes
+                .contains(&E_TRACE_PROMOTE_WITHOUT_VERIFY_HASH)
+        );
     }
 
     #[test]
@@ -1294,15 +1315,24 @@ mod tests {
     fn rejects_hidden_oracle_leak_at_trace_hop_and_payload_levels() {
         let mut t1 = clean_3agent_trace(WireMode::Json256);
         t1.hidden_oracle_leaked = true;
-        assert_eq!(validate(&t1).primary_issue, Some(E_TRACE_HIDDEN_ORACLE_LEAK));
+        assert_eq!(
+            validate(&t1).primary_issue,
+            Some(E_TRACE_HIDDEN_ORACLE_LEAK)
+        );
 
         let mut t2 = clean_3agent_trace(WireMode::Json256);
         t2.hops[2].hidden_oracle_leaked = true;
-        assert_eq!(validate(&t2).primary_issue, Some(E_TRACE_HIDDEN_ORACLE_LEAK));
+        assert_eq!(
+            validate(&t2).primary_issue,
+            Some(E_TRACE_HIDDEN_ORACLE_LEAK)
+        );
 
         let mut t3 = clean_3agent_trace(WireMode::Json256);
         t3.hops[1].payload_keys.push("hidden_ok".to_owned());
-        assert_eq!(validate(&t3).primary_issue, Some(E_TRACE_HIDDEN_ORACLE_LEAK));
+        assert_eq!(
+            validate(&t3).primary_issue,
+            Some(E_TRACE_HIDDEN_ORACLE_LEAK)
+        );
     }
 
     #[test]

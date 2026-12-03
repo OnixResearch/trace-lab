@@ -121,3 +121,25 @@ Default-off (`TrajectoryStoreConfig::default().enabled == false`) pure-Rust benc
 ```
 
 Omitting `--enable-benchmark` writes `benchmark-disabled` (`exit 0`, zero ingestion). Judgment Labs' claimed ~70x storage and 25–40x speedup figures are logged strictly as non-gating third-party claims. Retained runs live under [`evidence/trajectory-store-benchmark/verification.md`](evidence/trajectory-store-benchmark/verification.md).
+
+## NWSP-1 Multi-Agent Causal-Hop Validator & Multi-Round Episode Diff
+
+Validate a single `trace-lab.nwsp1-causal-hop-trace.v1` JSON trace against fail-closed causal-hop ordering, role-opcode authenticity, wire-byte caps (`<= 256 B` JSON or `--strict-u1` `<= 64 B`), and hidden-oracle firewall invariants:
+
+```sh
+./target/release/trace-lab validate-nwsp1-trace \
+  --input "$trace_json" [--input-b3 "$trace_b3"] [--strict-u1] [--max-wire-bytes 256] \
+  --out "$new_output_directory"
+```
+
+Diff two bounded `trace-lab.nwsp1-episode-set.v1` episode trace sets (e.g. `G0*` vs `G1` or `G1` vs `G2`) to compute paired win/loss regressions (`n11`, `n10`, `n01`, `n00`, exact one-sided McNemar p-value), wire-rejection root-cause breakdowns by `(opcode, error_code, sender_role)` plus deltas, multi-round entropy/duplicate-candidate collapse (`< 90%` distinctness per `AGENTS.md §7.2`), and public-smoke-skip / `0`-patch episode detection:
+
+```sh
+./target/release/trace-lab diff-nwsp1-episodes \
+  --baseline "$g0_set_json" [--baseline-b3 "$g0_b3"] \
+  --candidate "$g1_set_json" [--candidate-b3 "$g1_b3"] \
+  [--min-distinctness-bp 9000] [--strict-u1] \
+  --out "$new_output_directory"
+```
+
+Exit `0` (`clean`) indicates zero candidate/trace integrity alerts (including neutral/regressed paired outcomes, reported in `outcome_classification`); exit `1` (`flagged`) reports fail-closed `E_DIFF_*` alerts (entropy collapse, public-smoke skip, `0`-patch episodes, or invalid traces); exit `2` is invocation/IO/digest error; exit `3` is `input-unsupported`. Each run writes deterministic `run.json`, `nwsp1_episode_diff.json`, and `summary.md` into a fresh `0o700` directory with zero host-local path leaks.

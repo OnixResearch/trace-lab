@@ -219,52 +219,17 @@ fn request_swarm_core(args: impl Iterator<Item = OsString>) -> Result<u8> {
 }
 
 // r[impl tracelab.failed-trace-cohort.benchmark]
-fn request_trace_cohort(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
-    let mut input_path: Option<OsString> = None;
-    let mut input_digest: Option<OsString> = None;
-    let mut out_path: Option<OsString> = None;
-
-    while let Some(arg) = args.next() {
-        match arg.to_str() {
-            Some("--input") => {
-                if input_path.is_some() {
-                    return Err("duplicate --input flag".into());
-                }
-                input_path = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--input-b3") => {
-                if input_digest.is_some() {
-                    return Err("duplicate --input-b3 flag".into());
-                }
-                input_digest = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--out") => {
-                if out_path.is_some() {
-                    return Err("duplicate --out flag".into());
-                }
-                out_path = Some(args.next().ok_or(USAGE)?);
-            }
-            _ => return Err(USAGE.into()),
-        }
-    }
-
-    let out = out_path.ok_or(USAGE)?;
-    let (input_bytes, input_source) = match &input_path {
-        Some(path) => (
-            read_bounded_regular_file(path, cohort::COHORT_INPUT_MAX_BYTES)?,
-            "file",
-        ),
-        None => (cohort::DEFAULT_COHORT_FIXTURE.to_vec(), "embedded-default"),
-    };
-
-    let actual_digest = blake3::hash(&input_bytes);
-    if let Some(expected) = &input_digest {
-        matches_digest(expected, actual_digest)?;
-    }
+fn request_trace_cohort(args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let parsed = StandardInputArgs::parse(args, None)?;
+    let (input_bytes, input_source, actual_digest) = load_input_or_default(
+        &parsed.input_path,
+        &parsed.input_digest,
+        cohort::COHORT_INPUT_MAX_BYTES,
+        cohort::DEFAULT_COHORT_FIXTURE,
+    )?;
 
     // A fresh, private directory prevents stale reports or overwriting an earlier run.
-    DirBuilder::new().mode(0o700).create(&out)?;
-    let root = Path::new(&out).canonicalize()?;
+    let root = create_private_out_dir(&parsed.out)?;
 
     let mut result = json!({
         "schema": "trace-lab.failed-trace-cohort-run.v1",
@@ -316,46 +281,10 @@ fn request_trace_cohort(mut args: impl Iterator<Item = OsString>) -> Result<u8> 
 }
 
 // r[impl tracelab.factory-health-capture.default-off]
-fn request_factory_capture(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
-    let mut enable_capture = false;
-    let mut input_path: Option<OsString> = None;
-    let mut input_digest: Option<OsString> = None;
-    let mut out_path: Option<OsString> = None;
-
-    while let Some(arg) = args.next() {
-        match arg.to_str() {
-            Some("--enable-capture") => {
-                if enable_capture {
-                    return Err("duplicate --enable-capture flag".into());
-                }
-                enable_capture = true;
-            }
-            Some("--input") => {
-                if input_path.is_some() {
-                    return Err("duplicate --input flag".into());
-                }
-                input_path = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--input-b3") => {
-                if input_digest.is_some() {
-                    return Err("duplicate --input-b3 flag".into());
-                }
-                input_digest = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--out") => {
-                if out_path.is_some() {
-                    return Err("duplicate --out flag".into());
-                }
-                out_path = Some(args.next().ok_or(USAGE)?);
-            }
-            _ => return Err(USAGE.into()),
-        }
-    }
-
-    let out = out_path.ok_or(USAGE)?;
-    if !enable_capture {
-        DirBuilder::new().mode(0o700).create(&out)?;
-        let root = Path::new(&out).canonicalize()?;
+fn request_factory_capture(args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let parsed = StandardInputArgs::parse(args, Some("--enable-capture"))?;
+    if !parsed.enabled {
+        let root = create_private_out_dir(&parsed.out)?;
         let mut result = json!({
             "schema": "trace-lab.factory-health-capture-run.v1",
             "default_off": true,
@@ -368,23 +297,14 @@ fn request_factory_capture(mut args: impl Iterator<Item = OsString>) -> Result<u
         return finish(&root, &mut result, "capture-disabled", None, 0);
     }
 
-    let (input_bytes, input_source) = match &input_path {
-        Some(path) => (
-            read_bounded_regular_file(path, factory::FACTORY_INPUT_MAX_BYTES)?,
-            "file",
-        ),
-        None => (
-            factory::DEFAULT_FACTORY_FIXTURE.to_vec(),
-            "embedded-default",
-        ),
-    };
-    let actual_digest = blake3::hash(&input_bytes);
-    if let Some(expected) = &input_digest {
-        matches_digest(expected, actual_digest)?;
-    }
+    let (input_bytes, input_source, actual_digest) = load_input_or_default(
+        &parsed.input_path,
+        &parsed.input_digest,
+        factory::FACTORY_INPUT_MAX_BYTES,
+        factory::DEFAULT_FACTORY_FIXTURE,
+    )?;
 
-    DirBuilder::new().mode(0o700).create(&out)?;
-    let root = Path::new(&out).canonicalize()?;
+    let root = create_private_out_dir(&parsed.out)?;
 
     let mut result = json!({
         "schema": "trace-lab.factory-health-capture-run.v1",
@@ -436,50 +356,16 @@ fn request_factory_capture(mut args: impl Iterator<Item = OsString>) -> Result<u
 }
 
 // r[impl tracelab.otel-store-benchmark.search-latency]
-fn request_otel_benchmark(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
-    let mut input_path: Option<OsString> = None;
-    let mut input_digest: Option<OsString> = None;
-    let mut out_path: Option<OsString> = None;
+fn request_otel_benchmark(args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let parsed = StandardInputArgs::parse(args, None)?;
+    let (input_bytes, input_source, actual_digest) = load_input_or_default(
+        &parsed.input_path,
+        &parsed.input_digest,
+        otel::OTEL_INPUT_MAX_BYTES,
+        otel::DEFAULT_OTEL_FIXTURE,
+    )?;
 
-    while let Some(arg) = args.next() {
-        match arg.to_str() {
-            Some("--input") => {
-                if input_path.is_some() {
-                    return Err("duplicate --input flag".into());
-                }
-                input_path = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--input-b3") => {
-                if input_digest.is_some() {
-                    return Err("duplicate --input-b3 flag".into());
-                }
-                input_digest = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--out") => {
-                if out_path.is_some() {
-                    return Err("duplicate --out flag".into());
-                }
-                out_path = Some(args.next().ok_or(USAGE)?);
-            }
-            _ => return Err(USAGE.into()),
-        }
-    }
-
-    let out = out_path.ok_or(USAGE)?;
-    let (input_bytes, input_source) = match &input_path {
-        Some(path) => (
-            read_bounded_regular_file(path, otel::OTEL_INPUT_MAX_BYTES)?,
-            "file",
-        ),
-        None => (otel::DEFAULT_OTEL_FIXTURE.to_vec(), "embedded-default"),
-    };
-    let actual_digest = blake3::hash(&input_bytes);
-    if let Some(expected) = &input_digest {
-        matches_digest(expected, actual_digest)?;
-    }
-
-    DirBuilder::new().mode(0o700).create(&out)?;
-    let root = Path::new(&out).canonicalize()?;
+    let root = create_private_out_dir(&parsed.out)?;
 
     let mut result = json!({
         "schema": "trace-lab.otel-store-benchmark-run.v1",
@@ -550,44 +436,18 @@ fn request_probe_join(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
 
     while let Some(arg) = args.next() {
         match arg.to_str() {
-            Some("--enable-tracing") => {
-                if enable_tracing {
-                    return Err("duplicate --enable-tracing flag".into());
-                }
-                enable_tracing = true;
-            }
-            Some("--enable-usdt") => {
-                if enable_usdt {
-                    return Err("duplicate --enable-usdt flag".into());
-                }
-                enable_usdt = true;
-            }
-            Some("--input") => {
-                if input_path.is_some() {
-                    return Err("duplicate --input flag".into());
-                }
-                input_path = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--input-b3") => {
-                if input_digest.is_some() {
-                    return Err("duplicate --input-b3 flag".into());
-                }
-                input_digest = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--out") => {
-                if out_path.is_some() {
-                    return Err("duplicate --out flag".into());
-                }
-                out_path = Some(args.next().ok_or(USAGE)?);
-            }
+            Some("--enable-tracing") => set_once_flag(&mut enable_tracing, "--enable-tracing")?,
+            Some("--enable-usdt") => set_once_flag(&mut enable_usdt, "--enable-usdt")?,
+            Some("--input") => set_once_os(&mut input_path, &mut args, "--input")?,
+            Some("--input-b3") => set_once_os(&mut input_digest, &mut args, "--input-b3")?,
+            Some("--out") => set_once_os(&mut out_path, &mut args, "--out")?,
             _ => return Err(USAGE.into()),
         }
     }
 
     let out = out_path.ok_or(USAGE)?;
     if !enable_tracing && !enable_usdt {
-        DirBuilder::new().mode(0o700).create(&out)?;
-        let root = Path::new(&out).canonicalize()?;
+        let root = create_private_out_dir(&out)?;
         let mut result = json!({
             "schema": "trace-lab.probe-span-join-run.v1",
             "default_off": true,
@@ -599,23 +459,14 @@ fn request_probe_join(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
         return finish(&root, &mut result, "capture-disabled", None, 0);
     }
 
-    let (input_bytes, input_source) = match &input_path {
-        Some(path) => (
-            read_bounded_regular_file(path, probe_join::PROBE_JOIN_INPUT_MAX_BYTES)?,
-            "file",
-        ),
-        None => (
-            probe_join::DEFAULT_PROBE_JOIN_FIXTURE.to_vec(),
-            "embedded-default",
-        ),
-    };
-    let actual_digest = blake3::hash(&input_bytes);
-    if let Some(expected) = &input_digest {
-        matches_digest(expected, actual_digest)?;
-    }
+    let (input_bytes, input_source, actual_digest) = load_input_or_default(
+        &input_path,
+        &input_digest,
+        probe_join::PROBE_JOIN_INPUT_MAX_BYTES,
+        probe_join::DEFAULT_PROBE_JOIN_FIXTURE,
+    )?;
 
-    DirBuilder::new().mode(0o700).create(&out)?;
-    let root = Path::new(&out).canonicalize()?;
+    let root = create_private_out_dir(&out)?;
 
     let mut result = json!({
         "schema": "trace-lab.probe-span-join-run.v1",
@@ -673,46 +524,10 @@ fn request_probe_join(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
 }
 
 // r[impl tracelab.perfetto-browse-compare.export]
-fn request_perfetto_compare(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
-    let mut enable_export = false;
-    let mut input_path: Option<OsString> = None;
-    let mut input_digest: Option<OsString> = None;
-    let mut out_path: Option<OsString> = None;
-
-    while let Some(arg) = args.next() {
-        match arg.to_str() {
-            Some("--enable-export") => {
-                if enable_export {
-                    return Err("duplicate --enable-export flag".into());
-                }
-                enable_export = true;
-            }
-            Some("--input") => {
-                if input_path.is_some() {
-                    return Err("duplicate --input flag".into());
-                }
-                input_path = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--input-b3") => {
-                if input_digest.is_some() {
-                    return Err("duplicate --input-b3 flag".into());
-                }
-                input_digest = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--out") => {
-                if out_path.is_some() {
-                    return Err("duplicate --out flag".into());
-                }
-                out_path = Some(args.next().ok_or(USAGE)?);
-            }
-            _ => return Err(USAGE.into()),
-        }
-    }
-
-    let out = out_path.ok_or(USAGE)?;
-    if !enable_export {
-        DirBuilder::new().mode(0o700).create(&out)?;
-        let root = Path::new(&out).canonicalize()?;
+fn request_perfetto_compare(args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let parsed = StandardInputArgs::parse(args, Some("--enable-export"))?;
+    if !parsed.enabled {
+        let root = create_private_out_dir(&parsed.out)?;
         let mut result = json!({
             "schema": "trace-lab.perfetto-browse-compare-run.v1",
             "default_off": true,
@@ -723,23 +538,14 @@ fn request_perfetto_compare(mut args: impl Iterator<Item = OsString>) -> Result<
         return finish(&root, &mut result, "export-disabled", None, 0);
     }
 
-    let (input_bytes, input_source) = match &input_path {
-        Some(path) => (
-            read_bounded_regular_file(path, perfetto::PERFETTO_INPUT_MAX_BYTES)?,
-            "file",
-        ),
-        None => (
-            perfetto::DEFAULT_PERFETTO_FIXTURE.to_vec(),
-            "embedded-default",
-        ),
-    };
-    let actual_digest = blake3::hash(&input_bytes);
-    if let Some(expected) = &input_digest {
-        matches_digest(expected, actual_digest)?;
-    }
+    let (input_bytes, input_source, actual_digest) = load_input_or_default(
+        &parsed.input_path,
+        &parsed.input_digest,
+        perfetto::PERFETTO_INPUT_MAX_BYTES,
+        perfetto::DEFAULT_PERFETTO_FIXTURE,
+    )?;
 
-    DirBuilder::new().mode(0o700).create(&out)?;
-    let root = Path::new(&out).canonicalize()?;
+    let root = create_private_out_dir(&parsed.out)?;
 
     let mut result = json!({
         "schema": "trace-lab.perfetto-browse-compare-run.v1",
@@ -790,51 +596,15 @@ fn request_perfetto_compare(mut args: impl Iterator<Item = OsString>) -> Result<
 // r[impl tracelab.trajectory-store.default-off]
 // r[impl tracelab.trajectory-store.reconstruction]
 // r[impl tracelab.trajectory-store.search-parity]
-fn request_compare_trajectory_store(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
-    let mut enable_benchmark = false;
-    let mut input_path: Option<OsString> = None;
-    let mut input_digest: Option<OsString> = None;
-    let mut out_path: Option<OsString> = None;
-
-    while let Some(arg) = args.next() {
-        match arg.to_str() {
-            Some("--enable-benchmark") => {
-                if enable_benchmark {
-                    return Err("duplicate --enable-benchmark flag".into());
-                }
-                enable_benchmark = true;
-            }
-            Some("--input") => {
-                if input_path.is_some() {
-                    return Err("duplicate --input flag".into());
-                }
-                input_path = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--input-b3") => {
-                if input_digest.is_some() {
-                    return Err("duplicate --input-b3 flag".into());
-                }
-                input_digest = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--out") => {
-                if out_path.is_some() {
-                    return Err("duplicate --out flag".into());
-                }
-                out_path = Some(args.next().ok_or(USAGE)?);
-            }
-            _ => return Err(USAGE.into()),
-        }
-    }
-
-    let out = out_path.ok_or(USAGE)?;
+fn request_compare_trajectory_store(args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let parsed = StandardInputArgs::parse(args, Some("--enable-benchmark"))?;
     let config = trajectory_store::TrajectoryStoreConfig {
-        enabled: enable_benchmark,
+        enabled: parsed.enabled,
         ..trajectory_store::TrajectoryStoreConfig::default()
     };
 
     if !config.enabled {
-        DirBuilder::new().mode(0o700).create(&out)?;
-        let root = Path::new(&out).canonicalize()?;
+        let root = create_private_out_dir(&parsed.out)?;
         let mut result = json!({
             "schema": "trace-lab.trajectory-store-benchmark-run.v1",
             "default_off": true,
@@ -848,23 +618,14 @@ fn request_compare_trajectory_store(mut args: impl Iterator<Item = OsString>) ->
         return finish(&root, &mut result, "benchmark-disabled", None, 0);
     }
 
-    let (input_bytes, input_source) = match &input_path {
-        Some(path) => (
-            read_bounded_regular_file(path, trajectory_store::TRAJECTORY_INPUT_MAX_BYTES)?,
-            "file",
-        ),
-        None => (
-            trajectory_store::DEFAULT_TRAJECTORY_FIXTURE.to_vec(),
-            "embedded-default",
-        ),
-    };
-    let actual_digest = blake3::hash(&input_bytes);
-    if let Some(expected) = &input_digest {
-        matches_digest(expected, actual_digest)?;
-    }
+    let (input_bytes, input_source, actual_digest) = load_input_or_default(
+        &parsed.input_path,
+        &parsed.input_digest,
+        trajectory_store::TRAJECTORY_INPUT_MAX_BYTES,
+        trajectory_store::DEFAULT_TRAJECTORY_FIXTURE,
+    )?;
 
-    DirBuilder::new().mode(0o700).create(&out)?;
-    let root = Path::new(&out).canonicalize()?;
+    let root = create_private_out_dir(&parsed.out)?;
 
     let mut result = json!({
         "schema": "trace-lab.trajectory-store-benchmark-run.v1",
@@ -932,46 +693,10 @@ fn request_compare_trajectory_store(mut args: impl Iterator<Item = OsString>) ->
     }
 }
 
-fn request_egglog_latent_spans(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
-    let mut enable_experiment = false;
-    let mut input_path: Option<OsString> = None;
-    let mut input_digest: Option<OsString> = None;
-    let mut out_path: Option<OsString> = None;
-
-    while let Some(arg) = args.next() {
-        match arg.to_str() {
-            Some("--enable-experiment") => {
-                if enable_experiment {
-                    return Err("duplicate --enable-experiment flag".into());
-                }
-                enable_experiment = true;
-            }
-            Some("--input") => {
-                if input_path.is_some() {
-                    return Err("duplicate --input flag".into());
-                }
-                input_path = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--input-b3") => {
-                if input_digest.is_some() {
-                    return Err("duplicate --input-b3 flag".into());
-                }
-                input_digest = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--out") => {
-                if out_path.is_some() {
-                    return Err("duplicate --out flag".into());
-                }
-                out_path = Some(args.next().ok_or(USAGE)?);
-            }
-            _ => return Err(USAGE.into()),
-        }
-    }
-
-    let out = out_path.ok_or(USAGE)?;
-    if !enable_experiment {
-        DirBuilder::new().mode(0o700).create(&out)?;
-        let root = Path::new(&out).canonicalize()?;
+fn request_egglog_latent_spans(args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let parsed = StandardInputArgs::parse(args, Some("--enable-experiment"))?;
+    if !parsed.enabled {
+        let root = create_private_out_dir(&parsed.out)?;
         let mut result = json!({
             "schema": "trace-lab.egglog-latent-spans-run.v1",
             "default_off": true,
@@ -983,23 +708,14 @@ fn request_egglog_latent_spans(mut args: impl Iterator<Item = OsString>) -> Resu
         return finish(&root, &mut result, "experiment-disabled", None, 0);
     }
 
-    let (input_bytes, input_source) = match &input_path {
-        Some(path) => (
-            read_bounded_regular_file(path, egglog_latent_spans::EGGLOG_LATENT_INPUT_MAX_BYTES)?,
-            "file",
-        ),
-        None => (
-            egglog_latent_spans::DEFAULT_EGGLOG_LATENT_FIXTURE.to_vec(),
-            "embedded-default",
-        ),
-    };
-    let actual_digest = blake3::hash(&input_bytes);
-    if let Some(expected) = &input_digest {
-        matches_digest(expected, actual_digest)?;
-    }
+    let (input_bytes, input_source, actual_digest) = load_input_or_default(
+        &parsed.input_path,
+        &parsed.input_digest,
+        egglog_latent_spans::EGGLOG_LATENT_INPUT_MAX_BYTES,
+        egglog_latent_spans::DEFAULT_EGGLOG_LATENT_FIXTURE,
+    )?;
 
-    DirBuilder::new().mode(0o700).create(&out)?;
-    let root = Path::new(&out).canonicalize()?;
+    let root = create_private_out_dir(&parsed.out)?;
 
     let mut result = json!({
         "schema": "trace-lab.egglog-latent-spans-run.v1",
@@ -1070,41 +786,12 @@ fn request_validate_nwsp1_trace(mut args: impl Iterator<Item = OsString>) -> Res
 
     while let Some(arg) = args.next() {
         match arg.to_str() {
-            Some("--input") => {
-                if input_path.is_some() {
-                    return Err("duplicate --input flag".into());
-                }
-                input_path = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--input-b3") => {
-                if input_digest.is_some() {
-                    return Err("duplicate --input-b3 flag".into());
-                }
-                input_digest = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--out") => {
-                if out_path.is_some() {
-                    return Err("duplicate --out flag".into());
-                }
-                out_path = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--strict-u1") => {
-                if force_strict_u1 {
-                    return Err("duplicate --strict-u1 flag".into());
-                }
-                force_strict_u1 = true;
-            }
+            Some("--input") => set_once_os(&mut input_path, &mut args, "--input")?,
+            Some("--input-b3") => set_once_os(&mut input_digest, &mut args, "--input-b3")?,
+            Some("--out") => set_once_os(&mut out_path, &mut args, "--out")?,
+            Some("--strict-u1") => set_once_flag(&mut force_strict_u1, "--strict-u1")?,
             Some("--max-wire-bytes") => {
-                if override_max_wire_bytes.is_some() {
-                    return Err("duplicate --max-wire-bytes flag".into());
-                }
-                let raw = args.next().ok_or(USAGE)?;
-                let parsed = raw
-                    .to_str()
-                    .ok_or("invalid --max-wire-bytes value")?
-                    .parse::<u64>()
-                    .map_err(|_| "invalid --max-wire-bytes integer")?;
-                override_max_wire_bytes = Some(parsed);
+                set_once_u64(&mut override_max_wire_bytes, &mut args, "--max-wire-bytes")?;
             }
             _ => return Err(USAGE.into()),
         }
@@ -1120,8 +807,7 @@ fn request_validate_nwsp1_trace(mut args: impl Iterator<Item = OsString>) -> Res
     }
 
     // A fresh, private directory prevents stale reports or overwriting an earlier run.
-    DirBuilder::new().mode(0o700).create(&out)?;
-    let root = Path::new(&out).canonicalize()?;
+    let root = create_private_out_dir(&out)?;
 
     let mut result = json!({
         "schema": "trace-lab.nwsp1-causal-hop-run.v1",
@@ -1181,105 +867,44 @@ fn request_diff_nwsp1_episodes(mut args: impl Iterator<Item = OsString>) -> Resu
     let mut out_path: Option<OsString> = None;
     let mut force_strict_u1 = false;
     let mut override_max_wire_bytes: Option<u64> = None;
-    let mut min_distinctness_bp = nwsp1_diff::DistinctnessThresholdBp::default_threshold();
-    let mut saw_min_distinctness = false;
+    let mut raw_min_distinctness_bp: Option<u64> = None;
 
     while let Some(arg) = args.next() {
         match arg.to_str() {
-            Some("--baseline") => {
-                if baseline_path.is_some() {
-                    return Err("duplicate --baseline flag".into());
-                }
-                baseline_path = Some(args.next().ok_or(USAGE)?);
-            }
+            Some("--baseline") => set_once_os(&mut baseline_path, &mut args, "--baseline")?,
             Some("--baseline-b3") => {
-                if baseline_digest.is_some() {
-                    return Err("duplicate --baseline-b3 flag".into());
-                }
-                baseline_digest = Some(args.next().ok_or(USAGE)?);
+                set_once_os(&mut baseline_digest, &mut args, "--baseline-b3")?;
             }
-            Some("--candidate") => {
-                if candidate_path.is_some() {
-                    return Err("duplicate --candidate flag".into());
-                }
-                candidate_path = Some(args.next().ok_or(USAGE)?);
-            }
+            Some("--candidate") => set_once_os(&mut candidate_path, &mut args, "--candidate")?,
             Some("--candidate-b3") => {
-                if candidate_digest.is_some() {
-                    return Err("duplicate --candidate-b3 flag".into());
-                }
-                candidate_digest = Some(args.next().ok_or(USAGE)?);
+                set_once_os(&mut candidate_digest, &mut args, "--candidate-b3")?;
             }
             Some("--baseline-label") => {
-                if baseline_label.is_some() {
-                    return Err("duplicate --baseline-label flag".into());
-                }
-                let raw = args.next().ok_or(USAGE)?;
-                let parsed = raw
-                    .to_str()
-                    .ok_or("invalid --baseline-label value")?
-                    .to_owned();
-                if parsed.is_empty() {
-                    return Err("empty --baseline-label value".into());
-                }
-                common::reject_metadata_home_leak(&parsed)?;
-                baseline_label = Some(parsed);
+                set_once_label(&mut baseline_label, &mut args, "--baseline-label")?;
             }
             Some("--candidate-label") => {
-                if candidate_label.is_some() {
-                    return Err("duplicate --candidate-label flag".into());
-                }
-                let raw = args.next().ok_or(USAGE)?;
-                let parsed = raw
-                    .to_str()
-                    .ok_or("invalid --candidate-label value")?
-                    .to_owned();
-                if parsed.is_empty() {
-                    return Err("empty --candidate-label value".into());
-                }
-                common::reject_metadata_home_leak(&parsed)?;
-                candidate_label = Some(parsed);
+                set_once_label(&mut candidate_label, &mut args, "--candidate-label")?;
             }
-            Some("--out") => {
-                if out_path.is_some() {
-                    return Err("duplicate --out flag".into());
-                }
-                out_path = Some(args.next().ok_or(USAGE)?);
-            }
-            Some("--strict-u1") => {
-                if force_strict_u1 {
-                    return Err("duplicate --strict-u1 flag".into());
-                }
-                force_strict_u1 = true;
-            }
+            Some("--out") => set_once_os(&mut out_path, &mut args, "--out")?,
+            Some("--strict-u1") => set_once_flag(&mut force_strict_u1, "--strict-u1")?,
             Some("--max-wire-bytes") => {
-                if override_max_wire_bytes.is_some() {
-                    return Err("duplicate --max-wire-bytes flag".into());
-                }
-                let raw = args.next().ok_or(USAGE)?;
-                let parsed = raw
-                    .to_str()
-                    .ok_or("invalid --max-wire-bytes value")?
-                    .parse::<u64>()
-                    .map_err(|_| "invalid --max-wire-bytes integer")?;
-                override_max_wire_bytes = Some(parsed);
+                set_once_u64(&mut override_max_wire_bytes, &mut args, "--max-wire-bytes")?;
             }
             Some("--min-distinctness-bp") => {
-                if saw_min_distinctness {
-                    return Err("duplicate --min-distinctness-bp flag".into());
-                }
-                let raw = args.next().ok_or(USAGE)?;
-                let parsed = raw
-                    .to_str()
-                    .ok_or("invalid --min-distinctness-bp value")?
-                    .parse::<u64>()
-                    .map_err(|_| "invalid --min-distinctness-bp integer")?;
-                min_distinctness_bp = nwsp1_diff::DistinctnessThresholdBp::new(parsed)?;
-                saw_min_distinctness = true;
+                set_once_u64(
+                    &mut raw_min_distinctness_bp,
+                    &mut args,
+                    "--min-distinctness-bp",
+                )?;
             }
             _ => return Err(USAGE.into()),
         }
     }
+
+    let min_distinctness_bp = match raw_min_distinctness_bp {
+        Some(parsed) => nwsp1_diff::DistinctnessThresholdBp::new(parsed)?,
+        None => nwsp1_diff::DistinctnessThresholdBp::default_threshold(),
+    };
 
     let baseline_file = baseline_path.ok_or(USAGE)?;
     let candidate_file = candidate_path.ok_or(USAGE)?;
@@ -1388,6 +1013,120 @@ fn request_diff_nwsp1_episodes(mut args: impl Iterator<Item = OsString>) -> Resu
     } else {
         finish(&root, &mut result, "flagged", report.primary_issue, 1)
     }
+}
+
+struct StandardInputArgs {
+    enabled: bool,
+    input_path: Option<OsString>,
+    input_digest: Option<OsString>,
+    out: OsString,
+}
+
+impl StandardInputArgs {
+    fn parse(mut args: impl Iterator<Item = OsString>, enable_flag: Option<&str>) -> Result<Self> {
+        let mut enabled = false;
+        let mut input_path: Option<OsString> = None;
+        let mut input_digest: Option<OsString> = None;
+        let mut out_path: Option<OsString> = None;
+
+        while let Some(arg) = args.next() {
+            match arg.to_str() {
+                Some(flag) if enable_flag == Some(flag) => set_once_flag(&mut enabled, flag)?,
+                Some("--input") => set_once_os(&mut input_path, &mut args, "--input")?,
+                Some("--input-b3") => set_once_os(&mut input_digest, &mut args, "--input-b3")?,
+                Some("--out") => set_once_os(&mut out_path, &mut args, "--out")?,
+                _ => return Err(USAGE.into()),
+            }
+        }
+
+        Ok(Self {
+            enabled,
+            input_path,
+            input_digest,
+            out: out_path.ok_or(USAGE)?,
+        })
+    }
+}
+
+fn set_once_flag(slot: &mut bool, flag: &str) -> Result<()> {
+    if *slot {
+        return Err(format!("duplicate {flag} flag").into());
+    }
+    *slot = true;
+    Ok(())
+}
+
+fn set_once_os(
+    slot: &mut Option<OsString>,
+    args: &mut impl Iterator<Item = OsString>,
+    flag: &str,
+) -> Result<()> {
+    if slot.is_some() {
+        return Err(format!("duplicate {flag} flag").into());
+    }
+    *slot = Some(args.next().ok_or(USAGE)?);
+    Ok(())
+}
+
+fn set_once_u64(
+    slot: &mut Option<u64>,
+    args: &mut impl Iterator<Item = OsString>,
+    flag: &str,
+) -> Result<()> {
+    if slot.is_some() {
+        return Err(format!("duplicate {flag} flag").into());
+    }
+    let raw = args.next().ok_or(USAGE)?;
+    let parsed = raw
+        .to_str()
+        .ok_or_else(|| format!("invalid {flag} value"))?
+        .parse::<u64>()
+        .map_err(|_| format!("invalid {flag} integer"))?;
+    *slot = Some(parsed);
+    Ok(())
+}
+
+fn set_once_label(
+    slot: &mut Option<String>,
+    args: &mut impl Iterator<Item = OsString>,
+    flag: &str,
+) -> Result<()> {
+    if slot.is_some() {
+        return Err(format!("duplicate {flag} flag").into());
+    }
+    let raw = args.next().ok_or(USAGE)?;
+    let parsed = raw
+        .to_str()
+        .ok_or_else(|| format!("invalid {flag} value"))?
+        .to_owned();
+    if parsed.is_empty() {
+        return Err(format!("empty {flag} value").into());
+    }
+    common::reject_metadata_home_leak(&parsed)?;
+    *slot = Some(parsed);
+    Ok(())
+}
+
+fn load_input_or_default(
+    input_path: &Option<OsString>,
+    input_digest: &Option<OsString>,
+    max_bytes: usize,
+    default_fixture: &[u8],
+) -> Result<(Vec<u8>, &'static str, blake3::Hash)> {
+    let (input_bytes, input_source) = match input_path {
+        Some(path) => (read_bounded_regular_file(path, max_bytes)?, "file"),
+        None => (default_fixture.to_vec(), "embedded-default"),
+    };
+    let actual_digest = blake3::hash(&input_bytes);
+    if let Some(expected) = input_digest {
+        matches_digest(expected, actual_digest)?;
+    }
+    Ok((input_bytes, input_source, actual_digest))
+}
+
+fn create_private_out_dir(out: &OsStr) -> Result<PathBuf> {
+    DirBuilder::new().mode(0o700).create(out)?;
+    Ok(Path::new(out).canonicalize()?)
 }
 
 fn read_bounded_regular_file(path: &OsStr, maximum: usize) -> Result<Vec<u8>> {

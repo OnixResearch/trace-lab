@@ -143,3 +143,7 @@ Diff two bounded `trace-lab.nwsp1-episode-set.v1` episode trace sets (e.g. `G0*`
 ```
 
 Exit `0` (`clean`) indicates zero candidate/trace integrity alerts (including neutral/regressed paired outcomes, reported in `outcome_classification`); exit `1` (`flagged`) reports fail-closed `E_DIFF_*` alerts (entropy collapse, public-smoke skip, `0`-patch episodes, or invalid traces); exit `2` is invocation/IO/digest error; exit `3` is `input-unsupported`. Each run writes deterministic `run.json`, `nwsp1_episode_diff.json`, and `summary.md` into a fresh `0o700` directory with zero host-local path leaks.
+
+## License
+
+Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.

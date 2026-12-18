@@ -3,9 +3,12 @@ name = "trace-lab"
 version = "0.1.0"
 edition = "2024"
 publish = false
+description = "Bounded trace validation, cohort benchmarking, and observability experiments"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/OnixResearch/trace-lab"
 
 [dependencies]
 blake3 = "1"
-bounded-exec = { git = "https://git.onix.computer/z2CpqLFpdP36fZXYUK5ZNWxMibpCo.git", rev = "29dac88ecded94457572db3fdfaaaab95fa91525" }
+bounded-exec = { git = "https://github.com/OnixResearch/bounded-exec.git", rev = "29dac88ecded94457572db3fdfaaaab95fa91525" }
 preserves = "=5.0.0-rc.10"
 serde_json = "1"
